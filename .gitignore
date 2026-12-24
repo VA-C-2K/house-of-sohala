@@ -201,6 +201,7 @@ dist
 ### React Router ###
 .react-router/
 /build/
+.vscode/
 
 *.env
 dist/

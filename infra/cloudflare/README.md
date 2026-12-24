@@ -15,11 +15,11 @@
 
 ## Workers
 
-| Worker  | Source     | Name            |
-| ------- | ---------- | --------------- |
-| Website | `apps/web` | house-of-sohala |
+| Worker  | Source     | Name |
+| ------- | ---------- | ---- |
+| Website | `apps/web` | www  |
 
-Until a domain is bought, each Worker uses its free `*.workers.dev` address.
+Until a domain is bought, each Worker uses its free `*.workers.dev` address. The website is at https://www.house-of-sohala.workers.dev.
 
 ## Rollback
 

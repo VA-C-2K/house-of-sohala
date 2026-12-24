@@ -35,12 +35,12 @@ Open http://localhost:8787/vendors.
 
 ## Scripts
 
-| Command                    | What it does                                         |
-| -------------------------- | ---------------------------------------------------- |
-| `pnpm --filter web dev`    | Local dev server for the website                     |
-| `pnpm check`               | Types, lint, build and a dry-run deploy (same as CI) |
-| `pnpm format`              | Fix formatting and import order                      |
-| `pnpm --filter web deploy` | Build and deploy the website to Cloudflare           |
+| Command                        | What it does                                         |
+| ------------------------------ | ---------------------------------------------------- |
+| `pnpm --filter web dev`        | Local dev server for the website                     |
+| `pnpm check`                   | Types, lint, build and a dry-run deploy (same as CI) |
+| `pnpm format`                  | Fix formatting and import order                      |
+| `pnpm --filter web run deploy` | Build and deploy the website to Cloudflare           |
 
 ## Languages
 

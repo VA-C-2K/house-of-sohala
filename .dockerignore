@@ -1,0 +1,9 @@
+**/node_modules
+**/build
+**/dist
+**/.wrangler
+**/.react-router
+**/.env*
+**/*.env
+**/.dev.vars*
+.git

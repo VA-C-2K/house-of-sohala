@@ -9,41 +9,42 @@ import {
 	DataTypes,
 	type InferAttributes,
 	type InferCreationAttributes,
-	Model,
+	type Model,
+	type Sequelize,
 } from "sequelize";
-import { sequelize } from "../sequelize";
 
-export class Vendor extends Model<
-	InferAttributes<Vendor>,
-	InferCreationAttributes<Vendor>
-> {
-	declare id: CreationOptional<number>;
-	declare name: string;
-	declare category: VendorCategory;
-	declare phone: string;
-	declare area: string;
-	declare status: CreationOptional<VendorStatus>;
-	declare createdAt: CreationOptional<Date>;
-	declare updatedAt: CreationOptional<Date>;
+export interface Vendor
+	extends Model<InferAttributes<Vendor>, InferCreationAttributes<Vendor>> {
+	id: CreationOptional<number>;
+	name: string;
+	category: VendorCategory;
+	phone: string;
+	area: string;
+	status: CreationOptional<VendorStatus>;
+	createdAt: CreationOptional<Date>;
+	updatedAt: CreationOptional<Date>;
 }
 
-Vendor.init(
-	{
-		id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
-		name: { type: DataTypes.STRING, allowNull: false },
-		category: {
-			type: DataTypes.ENUM(...vendorCategories),
-			allowNull: false,
+export function defineVendor(sequelize: Sequelize) {
+	return sequelize.define<Vendor>(
+		"Vendor",
+		{
+			id: { type: DataTypes.INTEGER, autoIncrement: true, primaryKey: true },
+			name: { type: DataTypes.STRING, allowNull: false },
+			category: {
+				type: DataTypes.ENUM(...vendorCategories),
+				allowNull: false,
+			},
+			phone: { type: DataTypes.STRING, allowNull: false },
+			area: { type: DataTypes.STRING, allowNull: false },
+			status: {
+				type: DataTypes.ENUM(...vendorStatuses),
+				allowNull: false,
+				defaultValue: "pending",
+			},
+			createdAt: DataTypes.DATE,
+			updatedAt: DataTypes.DATE,
 		},
-		phone: { type: DataTypes.STRING, allowNull: false },
-		area: { type: DataTypes.STRING, allowNull: false },
-		status: {
-			type: DataTypes.ENUM(...vendorStatuses),
-			allowNull: false,
-			defaultValue: "pending",
-		},
-		createdAt: DataTypes.DATE,
-		updatedAt: DataTypes.DATE,
-	},
-	{ sequelize, tableName: "vendors" },
-);
+		{ tableName: "vendors" },
+	);
+}

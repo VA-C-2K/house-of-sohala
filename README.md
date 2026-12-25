@@ -7,7 +7,7 @@ A wedding wear directory: clothes and jewellery rental shops, feta artists and m
 | Path              | What it is                                          |
 | ----------------- | --------------------------------------------------- |
 | `apps/web`        | Public website (React Router on Cloudflare Workers) |
-| `apps/api`        | Backend API (Fastify on Node)                       |
+| `apps/api`        | Backend API (Hono on Cloudflare Workers)            |
 | `packages/shared` | Constants, validation and types used by web and API |
 | `packages/db`     | Sequelize models (tables are created by hand)       |
 
@@ -25,7 +25,7 @@ Open http://localhost:5173.
 
 ## Run the API
 
-Copy `infra/env/local.env.example` to `infra/env/local.env` and set `DATABASE_URL` (Neon, or the local database in `infra/`).
+Start the local database with `docker compose -f infra/docker-compose.yml up -d` and create the tables. The API reads it through the `localConnectionString` in `apps/api/wrangler.json`.
 
 ```
 pnpm --filter api dev
@@ -41,6 +41,7 @@ Open http://localhost:8787/vendors.
 | `pnpm check`                   | Types, lint, build and a dry-run deploy (same as CI) |
 | `pnpm format`                  | Fix formatting and import order                      |
 | `pnpm --filter web run deploy` | Build and deploy the website to Cloudflare           |
+| `pnpm --filter api run deploy` | Deploy the API to Cloudflare                         |
 
 ## Languages
 

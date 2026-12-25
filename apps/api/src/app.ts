@@ -1,9 +1,15 @@
-import Fastify from "fastify";
+import { Hono } from "hono";
 import { vendorRoutes } from "./routes/vendor";
+import type { AppEnv } from "./types";
 
-export function buildApp() {
-	const app = Fastify({ logger: true });
-	app.get("/health", async () => ({ ok: true }));
-	app.register(vendorRoutes);
-	return app;
-}
+const app = new Hono<AppEnv>();
+
+app.get("/health", (c) => c.json({ ok: true }));
+app.route("/vendors", vendorRoutes);
+
+app.onError((error, c) => {
+	console.error(error);
+	return c.json({ message: "Something went wrong" }, 500);
+});
+
+export default app;

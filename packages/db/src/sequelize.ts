@@ -1,13 +1,19 @@
+import pg from "pg";
 import { Sequelize } from "sequelize";
+import { defineVendor } from "./models/vendor";
 
-const url = process.env.DATABASE_URL;
+export function createDb(url: string) {
+	const sequelize = new Sequelize(url, {
+		dialect: "postgres",
+		dialectModule: pg,
+		logging: false,
+		pool: { max: 1, min: 0 },
+	});
 
-if (!url) {
-	throw new Error("DATABASE_URL is not set");
+	return {
+		sequelize,
+		Vendor: defineVendor(sequelize),
+	};
 }
 
-export const sequelize = new Sequelize(url, {
-	dialect: "postgres",
-	logging: false,
-	dialectOptions: url.includes("sslmode=require") ? { ssl: true } : {},
-});
+export type Db = ReturnType<typeof createDb>;

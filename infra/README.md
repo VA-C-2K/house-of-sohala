@@ -6,7 +6,6 @@ Everything that sets up or runs the project outside the app code.
 | -------------------- | ----------------------------------------------------------- |
 | `docker-compose.yml` | Local PostgreSQL database for development                   |
 | `env/`               | Environment variable templates (copy, then fill in locally) |
-| `docker/`            | Dockerfile for the API                                      |
 | `cloudflare/`        | Cloudflare account, Worker and domain setup notes           |
 | `github/`            | Secrets the GitHub Actions workflow needs                   |
 

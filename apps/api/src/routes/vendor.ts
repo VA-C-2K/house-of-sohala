@@ -1,6 +1,9 @@
-import type { FastifyInstance } from "fastify";
+import { Hono } from "hono";
 import { getVendors } from "../controllers/vendor";
+import { withDb } from "../middleware/db";
+import type { AppEnv } from "../types";
 
-export async function vendorRoutes(app: FastifyInstance) {
-	app.get("/vendors", getVendors);
-}
+export const vendorRoutes = new Hono<AppEnv>();
+
+vendorRoutes.use(withDb);
+vendorRoutes.get("/", getVendors);

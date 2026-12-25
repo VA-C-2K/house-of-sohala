@@ -1,11 +1,12 @@
 import { vendorListQuerySchema } from "@sohala/shared";
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { Context } from "hono";
 import { listApprovedVendors } from "../services/vendor";
+import type { AppEnv } from "../types";
 
-export async function getVendors(request: FastifyRequest, reply: FastifyReply) {
-	const query = vendorListQuerySchema.safeParse(request.query);
+export async function getVendors(c: Context<AppEnv>) {
+	const query = vendorListQuerySchema.safeParse(c.req.query());
 	if (!query.success) {
-		return reply.code(400).send({ message: "Invalid category" });
+		return c.json({ message: "Invalid category" }, 400);
 	}
-	return listApprovedVendors(query.data);
+	return c.json(await listApprovedVendors(c.var.db, query.data));
 }

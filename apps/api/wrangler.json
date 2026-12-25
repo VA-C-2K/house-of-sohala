@@ -1,0 +1,24 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "api",
+	"main": "./src/app.ts",
+	"compatibility_date": "2025-10-08",
+	"compatibility_flags": ["nodejs_compat"],
+	"placement": {
+		"region": "aws:ap-south-1"
+	},
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	"dev": {
+		"port": 8787
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "00000000000000000000000000000000",
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/house_of_sohala"
+		}
+	]
+}

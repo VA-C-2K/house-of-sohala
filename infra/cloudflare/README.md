@@ -26,9 +26,15 @@ Until a domain is bought, each Worker uses its free `*.workers.dev` address. The
 ## Database (Supabase through Hyperdrive)
 
 1. Create the Supabase project in Mumbai (`ap-south-1`), with the Data API off and automatic RLS on.
-2. In Supabase, click Connect and copy the Session pooler string.
-3. In Cloudflare, go to Storage and Databases, then Hyperdrive, then Create, and paste that string.
-4. Put the Hyperdrive ID in `apps/api/wrangler.json`. The ID is not a secret. The connection string is, so it lives only in Hyperdrive.
+2. In Supabase, click Connect and copy the Direct connection string. Hyperdrive does its own pooling. If Hyperdrive cannot save it, use the Session pooler string.
+3. In Cloudflare, go to Storage and Databases, then Hyperdrive, then Create, and paste that string. Create two configs:
+
+| Config                      | Binding             | Caching | Used for                         |
+| --------------------------- | ------------------- | ------- | -------------------------------- |
+| `house-of-sohala-db-cached` | `HYPERDRIVE_CACHED` | On      | Public reads                     |
+| `house-of-sohala-db-live`   | `HYPERDRIVE_LIVE`   | Off     | Writes, bookings and fresh reads |
+
+4. Put both Hyperdrive IDs in `apps/api/wrangler.json`. The IDs are not secrets. The connection string is, so it lives only in Hyperdrive.
 
 ## Rollback
 

@@ -16,8 +16,13 @@
 	},
 	"hyperdrive": [
 		{
-			"binding": "HYPERDRIVE",
-			"id": "00000000000000000000000000000000",
+			"binding": "HYPERDRIVE_CACHED",
+			"id": "438aadb921c64f44bf66c27c68250425",
+			"localConnectionString": "postgres://postgres:postgres@localhost:5432/house_of_sohala"
+		},
+		{
+			"binding": "HYPERDRIVE_LIVE",
+			"id": "5cf4350b90b046afaffcab4a9cd21828",
 			"localConnectionString": "postgres://postgres:postgres@localhost:5432/house_of_sohala"
 		}
 	]

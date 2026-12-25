@@ -1,4 +1,4 @@
-import { e } from "./assets/worker-entry-hs063g1h.js";
+import { e } from "./assets/worker-entry-DGVxvj5R.js";
 import "node:events";
 export {
   e as default

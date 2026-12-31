@@ -1,7 +1,11 @@
 import {
+	answerSchema,
 	type ContactResult,
 	type CustomerLead,
+	cancelConfirmSchema,
+	cancelSchema,
 	contactSchema,
+	dateChangeSchema,
 	enquirySchema,
 	idSchema,
 } from "@sohala/shared";
@@ -18,7 +22,17 @@ import {
 	sendEnquiry,
 	toCustomerLead,
 } from "../services/lead";
+import { askCancel, askDateChange, confirmCancel } from "../services/request";
+import { answerBooked } from "../services/review";
 import type { AppEnv } from "../types";
+import { readCancel } from "./cancellation";
+import { change, readJson } from "./change";
+
+const replyLead = (c: Context<AppEnv>) => async (_: unknown, id: number) => {
+	const where = { id, customerId: c.var.user.id };
+	const [lead] = await findLeads(c.var.db, where);
+	return c.json<CustomerLead>(toCustomerLead(lead as NonNullable<typeof lead>));
+};
 
 async function readVisit<T extends z.ZodType<{ date: string }>>(
 	c: Context<AppEnv>,
@@ -116,6 +130,59 @@ export async function cancelLead(c: Context<AppEnv>) {
 	const result = id.success ? await cancelEnquiry(db, user.id, id.data) : null;
 	if (result === null) return c.json({ message: "Enquiry not found" }, 404);
 	if (typeof result === "string") return c.json({ message: result }, 409);
-	const [lead] = await findLeads(db, { id: result });
-	return c.json<CustomerLead>(toCustomerLead(lead as NonNullable<typeof lead>));
+	return replyLead(c)(null, result);
+}
+
+export async function changeDate(c: Context<AppEnv>) {
+	const { db, user } = c.var;
+	return change(
+		c,
+		"leadId",
+		dateChangeSchema,
+		await readJson(c),
+		async (id, { date }) =>
+			date < indiaDay()
+				? "Pick a date from today"
+				: askDateChange(db, user.id, id, date),
+		replyLead(c),
+	);
+}
+
+export async function requestCancel(c: Context<AppEnv>) {
+	const form = await readCancel(c);
+	if (!form) return c.json({ message: "Send a small photo as proof" }, 400);
+	const { db, user } = c.var;
+	const side = { customerId: user.id };
+	return change(
+		c,
+		"leadId",
+		cancelSchema,
+		form.fields,
+		(id, data) => askCancel(db, user.id, id, side, data, form.saveProof),
+		replyLead(c),
+	);
+}
+
+export async function confirmCancelled(c: Context<AppEnv>) {
+	const { db, user } = c.var;
+	return change(
+		c,
+		"leadId",
+		cancelConfirmSchema,
+		await readJson(c),
+		(id, { confirms }) => confirmCancel(db, user.id, id, confirms),
+		replyLead(c),
+	);
+}
+
+export async function answerLead(c: Context<AppEnv>) {
+	const { db, user } = c.var;
+	return change(
+		c,
+		"leadId",
+		answerSchema,
+		await readJson(c),
+		(id, data) => answerBooked(db, user, id, data),
+		replyLead(c),
+	);
 }

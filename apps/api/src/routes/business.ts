@@ -5,8 +5,11 @@ import {
 	updateBusiness,
 } from "../controllers/business";
 import {
+	cleaningDay,
 	getLenderLeads,
 	markBooked,
+	replyDateChange,
+	requestCancel,
 	updateLead,
 } from "../controllers/lender-lead";
 import {
@@ -47,3 +50,18 @@ businessRoutes.post("/:lenderId/photos", ownerOnly, uploadPhoto);
 businessRoutes.get("/:lenderId/leads", anyMember, getLenderLeads);
 businessRoutes.post("/:lenderId/leads/:leadId", anyMember, updateLead);
 businessRoutes.post("/:lenderId/leads/:leadId/booking", anyMember, markBooked);
+businessRoutes.post(
+	"/:lenderId/leads/:leadId/date-change",
+	anyMember,
+	replyDateChange,
+);
+businessRoutes.post(
+	"/:lenderId/leads/:leadId/cancellation",
+	anyMember,
+	requestCancel,
+);
+businessRoutes.post(
+	"/:lenderId/leads/:leadId/cleaning",
+	anyMember,
+	cleaningDay,
+);

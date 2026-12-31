@@ -18,7 +18,14 @@ const profileSchema = z
 	.object({
 		instagram: z.string().regex(/^[\w.]{0,30}$/),
 		showInstagram: z.boolean(),
-		mapsLink: z.url({ protocol: /^https$/ }).or(z.literal("")),
+		mapsLink: z
+			.string()
+			.max(500)
+			.regex(
+				/^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.google\.(com|co\.in)[/?]|(www\.)?google\.(com|co\.in)\/maps[/?])/,
+				"Paste a Google Maps link",
+			)
+			.or(z.literal("")),
 		hours: z.string().trim().max(100),
 		about: z.string().trim().max(300),
 		years: count,

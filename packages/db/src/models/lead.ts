@@ -14,6 +14,7 @@ import {
 	type NonAttribute,
 	type Sequelize,
 } from "sequelize";
+import type { BookingRequest } from "./booking-request";
 import type { BookingSlot } from "./booking-slot";
 import type { LeadItem } from "./lead-item";
 import type { Lender } from "./lender";
@@ -51,6 +52,7 @@ export interface Lead
 	updatedAt: CreationOptional<Date>;
 	items?: NonAttribute<LeadItem[]>;
 	slots?: NonAttribute<BookingSlot[]>;
+	requests?: NonAttribute<BookingRequest[]>;
 	lender?: NonAttribute<Lender>;
 }
 

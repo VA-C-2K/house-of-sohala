@@ -46,6 +46,9 @@ export async function takenDays(
 		where: {
 			listingSizeId: sizeIds,
 			day: { [Op.gte]: from, ...(to && { [Op.lte]: to }) },
+			...(skip?.leadId && {
+				leadId: { [Op.or]: [{ [Op.ne]: skip.leadId }, { [Op.is]: null }] },
+			}),
 		},
 		transaction,
 		raw: true,
@@ -64,16 +67,15 @@ export async function takenDays(
 		(activeBookingStatuses as readonly string[]).includes(lead?.status ?? "");
 	for (const item of items.sort((a, b) => +isBooking(b) - +isBooking(a))) {
 		const { lead, listingSizeId: sizeId, cameBackAt } = item;
-		if (!lead || sizeId === null) continue;
+		if (!lead || sizeId === null || item.leadId === skip?.leadId) continue;
 		const active = isBooking(item);
 		if (!active && !["new", "waiting", "accepted"].includes(lead.status)) {
 			continue;
 		}
 		const isSkipped =
 			skip &&
-			(item.leadId === skip.leadId ||
-				(lead.customerId === skip.customerId &&
-					lead.eventDate === skip.eventDate));
+			lead.customerId === skip.customerId &&
+			lead.eventDate === skip.eventDate;
 		if (!active && isSkipped) continue;
 		const customer = `${sizeId}/${lead.customerId ?? lead.id}/${lead.eventDate}`;
 		const eventEnd = addDays(lead.eventDate, lead.days - 1);
@@ -136,9 +138,11 @@ export async function isArtistBusy(
 	lender: Lender,
 	date: string,
 	time: string,
+	{ leadId, transaction }: { leadId?: number; transaction?: Transaction } = {},
 ) {
 	const closed = await BlockedDay.count({
 		where: { lenderId: lender.id, listingSizeId: null, day: date },
+		transaction,
 	});
 	if (closed > 0) return true;
 
@@ -150,9 +154,14 @@ export async function isArtistBusy(
 			model: Lead,
 			as: "lead",
 			attributes: [],
-			where: { lenderId: lender.id, status: slotStatuses },
+			where: {
+				lenderId: lender.id,
+				status: slotStatuses,
+				...(leadId && { id: { [Op.ne]: leadId } }),
+			},
 			required: true,
 		},
+		transaction,
 		raw: true,
 	});
 	const teams = lender.teams.filter(({ active }) => active).map(({ id }) => id);

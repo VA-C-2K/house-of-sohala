@@ -196,7 +196,10 @@ export type PublicLender = Pick<
 	people: Person[];
 };
 
-export type PublicLenderPage = PublicLender & { listings: PublicListing[] };
+export type PublicLenderPage = PublicLender & {
+	listings: PublicListing[];
+	reviews: PublicReview[];
+};
 
 export type ListingAvailability = {
 	listingId: number;
@@ -223,7 +226,7 @@ export type EnquiryResult = {
 	skipped: {
 		listingId: number;
 		size?: string;
-		reason: "unavailable" | "full" | "busy" | "already_sent";
+		reason: "unavailable" | "full" | "busy" | "already_sent" | "hold_limit";
 	}[];
 };
 
@@ -248,10 +251,28 @@ export type LeadView = {
 	replyBy: string | null;
 	createdAt: string;
 	items: LeadLine[];
+	request: LeadRequest | null;
 };
+
+export type LeadRequest = {
+	type: "date_change" | "cancel";
+	by: "customer" | "lender";
+	status: "pending" | "approved" | "declined" | "expired";
+	reason: string | null;
+	note: string | null;
+	newDate: string | null;
+	replyBy: string | null;
+	customerConfirms: boolean | null;
+};
+
+export type Review = { rating: number; comment: string | null };
+
+export type PublicReview = Review & { name: string; date: string };
 
 export type CustomerLead = LeadView & {
 	lender: { id: number; name: string; phone: string; whatsapp: string };
+	answer: boolean | null;
+	review: Review | null;
 };
 
 export type LenderLead = LeadView & {
@@ -260,8 +281,29 @@ export type LenderLead = LeadView & {
 	outOn: string | null;
 	backOn: string | null;
 	jobs: Job[];
+	answer: boolean | null;
+	review: Review | null;
+	cleaningMarked: boolean | null;
 };
 
 export type LeadResult = LenderLead & { warnings: string[] };
 
 export type CartItem = { listingId: number; size?: string };
+
+export type CancelCase = {
+	requestId: number;
+	by: "customer" | "lender";
+	reason: string | null;
+	note: string | null;
+	hasProof: boolean;
+	lender: { id: number; name: string; phone: string };
+	lead: LenderLead;
+};
+
+export type DisputeCase = {
+	customerSays: boolean | null;
+	lenderSays: boolean | null;
+	review: Review | null;
+	lender: { id: number; name: string; phone: string };
+	lead: LenderLead;
+};

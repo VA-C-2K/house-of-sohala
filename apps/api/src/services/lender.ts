@@ -1,13 +1,19 @@
 import type { Db, InferCreationAttributes, Lender, User } from "@sohala/db";
-import type { Business } from "@sohala/shared";
+import { accountLimits, type Business } from "@sohala/shared";
 
 export function createLender(
-	{ sequelize, Lender, LenderMember }: Db,
+	{ sequelize, Lender, LenderMember, User }: Db,
 	{ id: userId, email }: User,
 	values: Partial<InferCreationAttributes<Lender>> &
 		Pick<Lender, "kind" | "name" | "area" | "address" | "phone" | "whatsapp">,
 ) {
 	return sequelize.transaction(async (transaction) => {
+		await User.findByPk(userId, { lock: true, transaction });
+		const owned = await LenderMember.count({
+			where: { userId, role: "owner" },
+			transaction,
+		});
+		if (owned >= accountLimits.businesses) return null;
 		const lender = await Lender.create(
 			values as InferCreationAttributes<Lender>,
 			{

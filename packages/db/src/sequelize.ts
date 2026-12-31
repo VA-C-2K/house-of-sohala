@@ -51,6 +51,7 @@ export function createDb(url: string) {
 	BookingSlot.belongsTo(Lead, { foreignKey: "leadId", as: "lead" });
 	Lead.hasMany(LeadItem, { foreignKey: "leadId", as: "items" });
 	Lead.hasMany(BookingSlot, { foreignKey: "leadId", as: "slots" });
+	Lead.hasMany(BookingRequest, { foreignKey: "leadId", as: "requests" });
 	Lead.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
 	LeadItem.belongsTo(Listing, { foreignKey: "listingId", as: "listing" });
 	LeadItem.belongsTo(ListingSize, { foreignKey: "listingSizeId", as: "size" });

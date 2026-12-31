@@ -1,5 +1,4 @@
 import {
-	accountLimits,
 	type Business,
 	lenderCreateSchema,
 	lenderUpdateSchema,
@@ -16,12 +15,6 @@ export async function registerBusiness(c: Context<AppEnv>) {
 	if (!body.success) {
 		return c.json({ message: z.prettifyError(body.error) }, 400);
 	}
-	const owned = await c.var.db.LenderMember.count({
-		where: { userId: c.var.user.id, role: "owner" },
-	});
-	if (owned >= accountLimits.businesses) {
-		return c.json({ message: "Business limit reached" }, 409);
-	}
 	const { kind, teams, whatsapp, address, ...values } = body.data;
 	const lender = await createLender(c.var.db, c.var.user, {
 		...values,
@@ -35,6 +28,7 @@ export async function registerBusiness(c: Context<AppEnv>) {
 					? teams
 					: [{ id: 1, name: "", active: true }],
 	});
+	if (!lender) return c.json({ message: "Business limit reached" }, 409);
 	return c.json<Business>(toBusiness(lender), 201);
 }
 

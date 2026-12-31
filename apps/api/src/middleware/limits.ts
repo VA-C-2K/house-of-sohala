@@ -12,8 +12,11 @@ const photoLimit = bodyLimit({
 	onError: (c) => c.json({ message: "Photo is too large" }, 413),
 });
 
+const takesFile = (path: string) =>
+	path.endsWith("/photos") || path.endsWith("/cancellation");
+
 export const limitBody = createMiddleware<AppEnv>((c, next) =>
-	(c.req.path.endsWith("/photos") ? photoLimit : jsonLimit)(c, next),
+	(takesFile(c.req.path) ? photoLimit : jsonLimit)(c, next),
 );
 
 export const limitWrites = createMiddleware<AppEnv>(async (c, next) => {

@@ -12,26 +12,21 @@ import {
 	maxBookingDays,
 } from "@sohala/shared";
 import type { z } from "zod";
-import { addDays, slotStatuses } from "./availability";
+import { addDays, indiaDay, slotStatuses } from "./availability";
 import { isFree } from "./hold";
-import { isPiece, lockSizes, pickSize, releaseHolds } from "./lead";
+import {
+	isPiece,
+	lockLead,
+	lockLender,
+	lockSizes,
+	pickSize,
+	releaseHolds,
+} from "./lead";
 
 type Action = z.output<typeof leadActionSchema>;
 type Booking = z.output<typeof bookingSchema>;
 
-const noPiece = "No piece is free for these days";
-
-const lockLead = (
-	{ Lead }: Db,
-	lenderId: number,
-	id: number,
-	transaction: Transaction,
-) =>
-	Lead.findOne({
-		where: { id, lenderId, channel: { [Op.ne]: "shop" } },
-		lock: true,
-		transaction,
-	});
+export const noPiece = "No piece is free for these days";
 
 function hasUnknownTeam(lender: Lender, jobs: Job[]) {
 	const active = lender.teams.filter(({ active }) => active);
@@ -39,7 +34,7 @@ function hasUnknownTeam(lender: Lender, jobs: Job[]) {
 	return jobs.some(({ teamId }) => !ids.includes(teamId));
 }
 
-async function saveJobs(
+export async function saveJobs(
 	{ BlockedDay, BookingSlot, Lead }: Db,
 	lender: Lender,
 	leadId: number,
@@ -90,13 +85,6 @@ async function saveJobs(
 	return warnings;
 }
 
-const lockLender = ({ Lender }: Db, id: number, transaction: Transaction) =>
-	Lender.findByPk(id, {
-		lock: transaction.LOCK.NO_KEY_UPDATE,
-		transaction,
-		rejectOnEmpty: true,
-	});
-
 const skipOwn = ({ customerId, eventDate, id }: Lead) => ({
 	customerId,
 	eventDate,
@@ -110,7 +98,7 @@ export function actOnLead(
 	{ action, jobs }: Action,
 ) {
 	return db.sequelize.transaction(async (transaction) => {
-		const lead = await lockLead(db, lenderId, leadId, transaction);
+		const lead = await lockLead(db, { id: leadId, lenderId }, transaction);
 		if (!lead) return null;
 		const items = await db.LeadItem.findAll({
 			where: { leadId },
@@ -124,6 +112,7 @@ export function actOnLead(
 
 		if (action === "accept") {
 			if (!isWaiting) return "This enquiry can no longer be accepted";
+			if (lead.eventDate < indiaDay()) return "The date has passed";
 			const lender = await lockLender(db, lenderId, transaction);
 			if (lender.kind === "shop") {
 				const sizes = await lockSizes(
@@ -161,7 +150,10 @@ export function actOnLead(
 				return "This lead cannot be marked not booked";
 			}
 			await releaseHolds(db, leadId, transaction);
-			await lead.update({ status: "not_booked" }, { transaction });
+			await lead.update(
+				{ status: "not_booked", lenderSays: false },
+				{ transaction },
+			);
 		} else {
 			if (lead.status !== "new" && lead.status !== "waiting") {
 				return "Nothing is held";
@@ -181,7 +173,7 @@ export function bookLead(
 ) {
 	const { sequelize, BookingSlot, Lead, LeadItem, Listing, ListingSize } = db;
 	return sequelize.transaction(async (transaction) => {
-		const lead = await lockLead(db, lenderId, leadId, transaction);
+		const lead = await lockLead(db, { id: leadId, lenderId }, transaction);
 		if (!lead) return null;
 		if (lead.status !== "new" && lead.status !== "accepted") {
 			return "This lead cannot be marked booked";
@@ -284,6 +276,7 @@ export function bookLead(
 			{
 				...dates,
 				status: "booked",
+				lenderSays: true,
 				bookedAt: new Date(),
 				amount,
 				listedTotal: total ? total * lead.days : null,

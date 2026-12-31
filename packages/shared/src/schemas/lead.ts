@@ -59,3 +59,34 @@ export const bookingSchema = z.object({
 	backOn: z.iso.date().optional(),
 	jobs,
 });
+
+const note = z.string().trim().max(300).optional();
+
+export const dateChangeSchema = z.object({ date: z.iso.date() });
+
+export const dateChangeReplySchema = z.object({ accept: z.boolean() });
+
+export const cancelSchema = z.object({
+	reason: z.string().trim().min(1).max(80),
+	note,
+});
+
+export const cancelConfirmSchema = z.object({ confirms: z.boolean() });
+
+export const cancelDecisionSchema = z.object({ approve: z.boolean(), note });
+
+export const answerSchema = z
+	.object({
+		booked: z.boolean(),
+		rating: z.number().int().min(1).max(5).optional(),
+		comment: note,
+	})
+	.refine(
+		({ booked, rating, comment }) =>
+			(rating === undefined || booked) && (!comment || rating !== undefined),
+		"A review needs a booking and a rating",
+	);
+
+export const disputeSchema = z.object({ booked: z.boolean() });
+
+export const cleaningSchema = z.object({ mark: z.boolean() });

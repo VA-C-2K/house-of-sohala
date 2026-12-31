@@ -13,6 +13,7 @@ import {
 	toPublicLender,
 	toPublicListings,
 } from "../services/catalog";
+import { findReviews } from "../services/review";
 import type { AppEnv } from "../types";
 
 export async function getLenders(c: Context<AppEnv>) {
@@ -39,6 +40,7 @@ export async function getLender(c: Context<AppEnv>) {
 	return c.json<PublicLenderPage>({
 		...toPublicLender(lender, listings),
 		listings: await toPublicListings(c.var.db, listings),
+		reviews: await findReviews(c.var.db, lender.id),
 	});
 }
 

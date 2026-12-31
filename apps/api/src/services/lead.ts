@@ -9,11 +9,14 @@ import {
 	type User,
 } from "@sohala/db";
 import {
+	activeBookingStatuses,
 	type CustomerLead,
 	type EnquiryResult,
 	enquiryHoldHours,
 	type LeadView,
 	type LenderLead,
+	maxActiveHolds,
+	type Review,
 	tapChannels,
 } from "@sohala/shared";
 import { addDays, indiaDay } from "./availability";
@@ -54,6 +57,55 @@ export function releaseHolds(
 		{ where: { leadId, holdState: ["held", "kept"] }, transaction },
 	);
 }
+
+export async function lockLead(
+	{ Lead, BookingRequest }: Db,
+	where: { id: number } & ({ lenderId: number } | { customerId: string }),
+	transaction: Transaction,
+) {
+	const lead = await Lead.findOne({
+		where: { ...where, channel: { [Op.ne]: "shop" } },
+		lock: true,
+		transaction,
+	});
+	if (lead?.status === "date_change_requested") {
+		const [lapsed] = await BookingRequest.update(
+			{ status: "expired" },
+			{
+				where: {
+					leadId: lead.id,
+					status: "pending",
+					replyBy: { [Op.lte]: new Date() },
+				},
+				transaction,
+			},
+		);
+		if (lapsed) await lead.update({ status: "booked" }, { transaction });
+	}
+	return lead;
+}
+
+export const lockLender = (
+	{ Lender }: Db,
+	id: number,
+	transaction: Transaction,
+) =>
+	Lender.findByPk(id, {
+		lock: transaction.LOCK.NO_KEY_UPDATE,
+		transaction,
+		rejectOnEmpty: true,
+	});
+
+const countHolds = (
+	{ Lead, LeadItem }: Db,
+	customerId: string,
+	transaction: Transaction,
+) =>
+	LeadItem.count({
+		where: { holdState: "held", holdUntil: { [Op.gt]: new Date() } },
+		include: { model: Lead, as: "lead", where: { customerId }, required: true },
+		transaction,
+	});
 
 const customerFields = (user: User) => ({
 	customerId: user.id,
@@ -112,6 +164,7 @@ export function contact(
 		const canHold =
 			size !== null &&
 			!hasHeldBefore &&
+			(await countHolds(db, user.id, transaction)) < maxActiveHolds &&
 			(await isFree(db, size, date, {
 				to: addDays(date, days - 1),
 				skip: { customerId: user.id, eventDate: date },
@@ -176,7 +229,7 @@ export function sendEnquiry(
 				eventDate: date,
 				[Op.or]: [
 					{ status: "waiting", replyBy: { [Op.gt]: new Date() } },
-					{ status: ["accepted", "booked"] },
+					{ status: ["accepted", ...activeBookingStatuses] },
 				],
 			},
 			include: { model: LeadItem, as: "items" },
@@ -185,6 +238,7 @@ export function sendEnquiry(
 		const sentItems = mine.flatMap((lead) => lead.items ?? []);
 		const result: EnquiryResult = { sent: [], skipped: [] };
 		const ready = new Map<number, Choice[]>();
+		let holds = await countHolds(db, user.id, transaction);
 
 		for (const choice of choices) {
 			const { listing, size } = choice;
@@ -205,6 +259,8 @@ export function sendEnquiry(
 				}))
 			) {
 				reason = "full";
+			} else if (size && holds >= maxActiveHolds) {
+				reason = "hold_limit";
 			}
 			if (reason) {
 				result.skipped.push({
@@ -213,6 +269,7 @@ export function sendEnquiry(
 					reason,
 				});
 			} else {
+				if (size) holds += 1;
 				const list = ready.get(listing.lenderId) ?? [];
 				ready.set(listing.lenderId, [...list, choice]);
 			}
@@ -262,11 +319,7 @@ export function sendEnquiry(
 
 export function cancelEnquiry(db: Db, customerId: string, id: number) {
 	return db.sequelize.transaction(async (transaction) => {
-		const lead = await db.Lead.findOne({
-			where: { id, customerId },
-			lock: true,
-			transaction,
-		});
+		const lead = await lockLead(db, { id, customerId }, transaction);
 		if (!lead) return null;
 		if (lead.channel !== "enquiry" || lead.status !== "accepted") {
 			return "Only an accepted enquiry can be cancelled here";
@@ -279,9 +332,10 @@ export function cancelEnquiry(db: Db, customerId: string, id: number) {
 
 export function findLeads(
 	db: Db,
-	where: { id?: number; lenderId?: number; customerId?: string },
+	where: { id?: number | number[]; lenderId?: number; customerId?: string },
 ) {
 	const { Lead, LeadItem, Listing, ListingSize, BookingSlot, Lender } = db;
+	const { BookingRequest } = db;
 	return Lead.findAll({
 		where: { ...where, channel: { [Op.ne]: "shop" } },
 		include: [
@@ -295,6 +349,12 @@ export function findLeads(
 			},
 			{ model: BookingSlot, as: "slots", separate: true },
 			{
+				model: BookingRequest,
+				as: "requests",
+				separate: true,
+				order: [["id", "ASC"]],
+			},
+			{
 				model: Lender,
 				as: "lender",
 				attributes: ["id", "name", "phone", "whatsapp"],
@@ -305,15 +365,33 @@ export function findLeads(
 	});
 }
 
-function toLead(lead: Lead): LeadView {
+export const isPublicReview = ({ adminSays, lenderSays, customerSays }: Lead) =>
+	adminSays === true || (adminSays === null && !!lenderSays && !!customerSays);
+
+export const toReview = ({ rating, reviewComment }: Lead): Review | null =>
+	rating === null ? null : { rating, comment: reviewComment };
+
+export const sideOf = (lead: Lead, askedBy: string) =>
+	askedBy === lead.customerId ? ("customer" as const) : ("lender" as const);
+
+function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 	const now = new Date();
 	const isExpired =
 		lead.status === "waiting" && lead.replyBy !== null && lead.replyBy <= now;
+	const request = lead.requests?.at(-1);
+	const isLapsed =
+		request?.status === "pending" &&
+		request.replyBy !== null &&
+		request.replyBy <= now;
+	const status =
+		lead.status === "date_change_requested" && isLapsed
+			? "booked"
+			: lead.status;
 	return {
 		id: lead.id,
 		ref: lead.ref,
 		channel: lead.channel,
-		status: isExpired ? "expired" : lead.status,
+		status: isExpired ? "expired" : status,
 		date: lead.eventDate,
 		time: lead.eventTime?.slice(0, 5) ?? null,
 		days: lead.days,
@@ -331,20 +409,40 @@ function toLead(lead: Lead): LeadView {
 					? item.holdUntil.toISOString()
 					: null,
 		})),
+		request: request
+			? {
+					type: request.type,
+					by: sideOf(lead, request.askedBy),
+					status: isLapsed ? "expired" : request.status,
+					reason: request.reason,
+					note: sideOf(lead, request.askedBy) === viewer ? request.note : null,
+					newDate: request.newDate,
+					replyBy: request.replyBy?.toISOString() ?? null,
+					customerConfirms: request.customerConfirms,
+				}
+			: null,
 	};
 }
 
 export function toCustomerLead(lead: Lead): CustomerLead {
 	const { id, name, phone, whatsapp } = lead.lender as Lender;
-	return { ...toLead(lead), lender: { id, name, phone, whatsapp } };
+	return {
+		...toLead(lead, "customer"),
+		lender: { id, name, phone, whatsapp },
+		answer: lead.customerSays,
+		review: toReview(lead),
+	};
 }
 
-const indiaTime = (time: Date) =>
+export const indiaTime = (time: Date) =>
 	new Date(time.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(11, 16);
 
 export function toLenderLead(lead: Lead): LenderLead {
 	return {
-		...toLead(lead),
+		...toLead(lead, "lender"),
+		answer: lead.lenderSays,
+		review: isPublicReview(lead) ? toReview(lead) : null,
+		cleaningMarked: lead.cleaningMarked,
 		customerName: lead.customerName,
 		customerPhone: lead.customerPhone,
 		outOn: lead.outOn,

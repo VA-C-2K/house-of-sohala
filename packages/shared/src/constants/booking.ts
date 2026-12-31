@@ -52,3 +52,15 @@ export const leadActions = [
 	"not_booked",
 	"release",
 ] as const;
+
+export const maxActiveHolds = 20;
+
+export const dateChangeReplyHours = 24;
+
+export const answerableStatuses = [
+	"new",
+	"accepted",
+	"booked",
+	"completed",
+	"not_booked",
+] as const;

@@ -21,7 +21,7 @@ export async function reviewApplicant(c: Context<AppEnv>) {
 	}
 	const lender = id.success
 		? await c.var.db.Lender.findOne({
-				where: { id: id.data, status: "pending" },
+				where: { id: id.data, status: ["pending", "approved"] },
 			})
 		: null;
 	if (!lender) return c.json({ message: "Nothing to check" }, 404);

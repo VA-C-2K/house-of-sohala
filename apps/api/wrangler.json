@@ -17,6 +17,13 @@
 	"r2_buckets": [
 		{ "binding": "PHOTOS", "bucket_name": "house-of-sohala-photos" }
 	],
+	"ratelimits": [
+		{
+			"name": "WRITE_LIMIT",
+			"namespace_id": "1001",
+			"simple": { "limit": 60, "period": 60 }
+		}
+	],
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE_CACHED",

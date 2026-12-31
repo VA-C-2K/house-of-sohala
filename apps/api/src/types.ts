@@ -5,6 +5,9 @@ export type AppEnv = {
 		HYPERDRIVE_CACHED: { connectionString: string };
 		HYPERDRIVE_LIVE: { connectionString: string };
 		SUPABASE_URL: string;
+		WRITE_LIMIT: {
+			limit(options: { key: string }): Promise<{ success: boolean }>;
+		};
 		PHOTOS: {
 			put(
 				key: string,
@@ -15,6 +18,10 @@ export type AppEnv = {
 				body: ReadableStream;
 				httpMetadata?: { contentType?: string };
 			} | null>;
+			list(options: {
+				prefix: string;
+				limit: number;
+			}): Promise<{ objects: unknown[] }>;
 		};
 	};
 	Variables: {

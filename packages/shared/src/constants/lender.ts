@@ -18,3 +18,9 @@ export const billDays = { due: 10, creditEnds: 25 } as const;
 export const basicLimits = { items: 30, logins: 1 } as const;
 
 export const lenderStatuses = ["pending", "approved", "rejected"] as const;
+
+export const accountLimits = { businesses: 5, pendingPhotos: 50 } as const;
+
+export const photoLimitBytes = 500 * 1024;
+
+export const jsonLimitBytes = 32 * 1024;

@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { bodyLimit } from "hono/body-limit";
 import {
 	getBusiness,
 	registerBusiness,
@@ -14,19 +13,16 @@ import {
 import { uploadPhoto } from "../controllers/photo";
 import { verifyToken, withUser } from "../middleware/auth";
 import { withLiveDb } from "../middleware/db";
+import { limitWrites } from "../middleware/limits";
 import { requireMember } from "../middleware/roles";
 import type { AppEnv } from "../types";
 
 const anyMember = requireMember("owner", "staff");
 const ownerOnly = requireMember("owner");
-const photoLimit = bodyLimit({
-	maxSize: 1024 * 1024,
-	onError: (c) => c.json({ message: "Photo is too large" }, 413),
-});
 
 export const businessRoutes = new Hono<AppEnv>();
 
-businessRoutes.use(verifyToken, withLiveDb, withUser);
+businessRoutes.use(verifyToken, limitWrites, withLiveDb, withUser);
 businessRoutes.post("/", registerBusiness);
 businessRoutes.get("/:lenderId", anyMember, getBusiness);
 businessRoutes.patch("/:lenderId", ownerOnly, updateBusiness);
@@ -42,4 +38,4 @@ businessRoutes.delete(
 	ownerOnly,
 	removeListing,
 );
-businessRoutes.post("/:lenderId/photos", ownerOnly, photoLimit, uploadPhoto);
+businessRoutes.post("/:lenderId/photos", ownerOnly, uploadPhoto);

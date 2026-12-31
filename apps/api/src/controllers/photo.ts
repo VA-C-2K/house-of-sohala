@@ -1,16 +1,35 @@
-import { photoKeySchema } from "@sohala/shared";
+import { accountLimits, photoKeySchema, photoLimitBytes } from "@sohala/shared";
 import type { Context } from "hono";
+import { photoType } from "../services/photo";
 import type { AppEnv } from "../types";
 
-const photoTypes = ["image/webp", "image/jpeg", "image/png"];
-
 export async function uploadPhoto(c: Context<AppEnv>) {
-	const contentType = c.req.header("content-type") ?? "";
-	const bytes = await c.req.arrayBuffer();
-	if (!photoTypes.includes(contentType) || bytes.byteLength === 0) {
+	const { photo } = await c.req.parseBody().catch(() => ({ photo: undefined }));
+	if (!(photo instanceof File)) {
+		return c.json({ message: "Send a photo file" }, 400);
+	}
+	if (photo.size > photoLimitBytes) {
+		return c.json({ message: "Photo is too large" }, 413);
+	}
+	const bytes = await photo.arrayBuffer();
+	const contentType = photoType(new Uint8Array(bytes));
+	if (!contentType) {
 		return c.json({ message: "Send a webp, jpeg or png photo" }, 400);
 	}
-	const key = `${c.var.member.lenderId}/${crypto.randomUUID()}`;
+	const { lenderId } = c.var.member;
+	const lender = await c.var.db.Lender.findByPk(lenderId, {
+		rejectOnEmpty: true,
+	});
+	if (!lender.approvedAt || lender.status === "rejected") {
+		const { objects } = await c.env.PHOTOS.list({
+			prefix: `${lenderId}/`,
+			limit: accountLimits.pendingPhotos,
+		});
+		if (objects.length >= accountLimits.pendingPhotos) {
+			return c.json({ message: "Add more photos after approval" }, 409);
+		}
+	}
+	const key = `${lenderId}/${crypto.randomUUID()}`;
 	await c.env.PHOTOS.put(key, bytes, { httpMetadata: { contentType } });
 	return c.json({ key }, 201);
 }

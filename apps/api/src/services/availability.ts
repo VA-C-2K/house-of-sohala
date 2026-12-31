@@ -1,7 +1,7 @@
 import { type Db, type Lender, Op, type Transaction } from "@sohala/db";
 import { activeBookingStatuses } from "@sohala/shared";
 
-const slotStatuses = ["accepted" as const, ...activeBookingStatuses];
+export const slotStatuses = ["accepted" as const, ...activeBookingStatuses];
 
 export function indiaDay(time = new Date()) {
 	return new Date(time.getTime() + 5.5 * 60 * 60 * 1000)
@@ -9,7 +9,7 @@ export function indiaDay(time = new Date()) {
 		.slice(0, 10);
 }
 
-function addDays(day: string, count: number) {
+export function addDays(day: string, count: number) {
 	return new Date(Date.parse(day) + count * 24 * 60 * 60 * 1000)
 		.toISOString()
 		.slice(0, 10);
@@ -19,7 +19,15 @@ export async function takenDays(
 	{ Lead, LeadItem, BlockedDay }: Db,
 	sizeIds: number[],
 	from: string,
-	{ to, transaction }: { to?: string; transaction?: Transaction } = {},
+	{
+		to,
+		transaction,
+		skip,
+	}: {
+		to?: string;
+		transaction?: Transaction;
+		skip?: { customerId: string | null; eventDate: string; leadId?: number };
+	} = {},
 ) {
 	const items = await LeadItem.findAll({
 		where: {
@@ -61,6 +69,12 @@ export async function takenDays(
 		if (!active && !["new", "waiting", "accepted"].includes(lead.status)) {
 			continue;
 		}
+		const isSkipped =
+			skip &&
+			(item.leadId === skip.leadId ||
+				(lead.customerId === skip.customerId &&
+					lead.eventDate === skip.eventDate));
+		if (!active && isSkipped) continue;
 		const customer = `${sizeId}/${lead.customerId ?? lead.id}/${lead.eventDate}`;
 		const eventEnd = addDays(lead.eventDate, lead.days - 1);
 		let start = lead.eventDate;

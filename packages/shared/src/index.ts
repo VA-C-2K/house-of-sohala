@@ -4,6 +4,7 @@ export * from "./constants/lender";
 export * from "./constants/listing";
 export * from "./constants/vendor";
 export * from "./schemas/availability";
+export * from "./schemas/lead";
 export * from "./schemas/lender";
 export * from "./schemas/listing";
 export * from "./schemas/user";

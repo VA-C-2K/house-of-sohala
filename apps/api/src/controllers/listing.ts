@@ -97,7 +97,7 @@ async function save(c: Context<AppEnv>, old: Listing | null) {
 			return c.json({ message: "Another item has this code" }, 409);
 		}
 		if (error instanceof ForeignKeyConstraintError) {
-			return c.json({ message: "This size has bookings" }, 409);
+			return c.json({ message: "This size has bookings or enquiries" }, 409);
 		}
 		throw error;
 	}
@@ -125,7 +125,8 @@ export async function removeListing(c: Context<AppEnv>) {
 		await listing.destroy();
 	} catch (error) {
 		if (error instanceof ForeignKeyConstraintError) {
-			const message = "This item has bookings, so it can only be hidden";
+			const message =
+				"This item has bookings or enquiries, so it can only be hidden";
 			return c.json({ message }, 409);
 		}
 		throw error;

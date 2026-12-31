@@ -49,6 +49,11 @@ export function createDb(url: string) {
 	Listing.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
 	LeadItem.belongsTo(Lead, { foreignKey: "leadId", as: "lead" });
 	BookingSlot.belongsTo(Lead, { foreignKey: "leadId", as: "lead" });
+	Lead.hasMany(LeadItem, { foreignKey: "leadId", as: "items" });
+	Lead.hasMany(BookingSlot, { foreignKey: "leadId", as: "slots" });
+	Lead.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
+	LeadItem.belongsTo(Listing, { foreignKey: "listingId", as: "listing" });
+	LeadItem.belongsTo(ListingSize, { foreignKey: "listingSizeId", as: "size" });
 
 	return {
 		sequelize,

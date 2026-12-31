@@ -14,6 +14,12 @@ import type {
 } from "../constants/lender";
 import type { occasions } from "../constants/listing";
 import type { vendorCategories } from "../constants/vendor";
+import type {
+	bookingSchema,
+	contactSchema,
+	enquirySchema,
+	leadActionSchema,
+} from "../schemas/lead";
 import type { lenderCreateSchema, lenderUpdateSchema } from "../schemas/lender";
 import type { listingSchema } from "../schemas/listing";
 import type { profileUpdateSchema, tokenClaimsSchema } from "../schemas/user";
@@ -126,6 +132,7 @@ export type Me = {
 	phone: string | null;
 	isAdmin: boolean;
 	lenders: MyLender[];
+	cart: CartItem[];
 };
 
 export type LenderCreate = z.infer<typeof lenderCreateSchema>;
@@ -197,3 +204,64 @@ export type ListingAvailability = {
 };
 
 export type ArtistAvailability = { busy: boolean };
+
+export type ContactInput = z.input<typeof contactSchema>;
+export type EnquiryInput = z.input<typeof enquirySchema>;
+export type LeadActionInput = z.input<typeof leadActionSchema>;
+export type BookingInput = z.input<typeof bookingSchema>;
+
+export type ContactResult = {
+	ref: string;
+	phone: string;
+	whatsapp: string;
+	held: boolean;
+	holdUntil: string | null;
+};
+
+export type EnquiryResult = {
+	sent: { ref: string; lenderId: number; listingIds: number[] }[];
+	skipped: {
+		listingId: number;
+		size?: string;
+		reason: "unavailable" | "full" | "busy" | "already_sent";
+	}[];
+};
+
+export type LeadLine = {
+	listingId: number;
+	name: string;
+	size: string | null;
+	price: number | null;
+	holdUntil: string | null;
+};
+
+export type LeadView = {
+	id: number;
+	ref: string;
+	channel: LeadChannel;
+	status: LeadStatus;
+	date: string;
+	time: string | null;
+	days: number;
+	listedTotal: number | null;
+	amount: number | null;
+	replyBy: string | null;
+	createdAt: string;
+	items: LeadLine[];
+};
+
+export type CustomerLead = LeadView & {
+	lender: { id: number; name: string; phone: string; whatsapp: string };
+};
+
+export type LenderLead = LeadView & {
+	customerName: string | null;
+	customerPhone: string | null;
+	outOn: string | null;
+	backOn: string | null;
+	jobs: Job[];
+};
+
+export type LeadResult = LenderLead & { warnings: string[] };
+
+export type CartItem = { listingId: number; size?: string };

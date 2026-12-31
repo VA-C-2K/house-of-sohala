@@ -5,6 +5,11 @@ import {
 	updateBusiness,
 } from "../controllers/business";
 import {
+	getLenderLeads,
+	markBooked,
+	updateLead,
+} from "../controllers/lender-lead";
+import {
 	createListing,
 	getListings,
 	removeListing,
@@ -39,3 +44,6 @@ businessRoutes.delete(
 	removeListing,
 );
 businessRoutes.post("/:lenderId/photos", ownerOnly, uploadPhoto);
+businessRoutes.get("/:lenderId/leads", anyMember, getLenderLeads);
+businessRoutes.post("/:lenderId/leads/:leadId", anyMember, updateLead);
+businessRoutes.post("/:lenderId/leads/:leadId/booking", anyMember, markBooked);

@@ -8,6 +8,8 @@ import {
 	type Sequelize,
 } from "sequelize";
 import type { Lead } from "./lead";
+import type { Listing } from "./listing";
+import type { ListingSize } from "./listing-size";
 
 export interface LeadItem
 	extends Model<InferAttributes<LeadItem>, InferCreationAttributes<LeadItem>> {
@@ -24,6 +26,8 @@ export interface LeadItem
 	createdAt: CreationOptional<Date>;
 	updatedAt: CreationOptional<Date>;
 	lead?: NonAttribute<Lead>;
+	listing?: NonAttribute<Listing>;
+	size?: NonAttribute<ListingSize>;
 }
 
 export function defineLeadItem(sequelize: Sequelize) {

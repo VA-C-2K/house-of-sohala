@@ -11,8 +11,12 @@ import {
 	type InferAttributes,
 	type InferCreationAttributes,
 	type Model,
+	type NonAttribute,
 	type Sequelize,
 } from "sequelize";
+import type { BookingSlot } from "./booking-slot";
+import type { LeadItem } from "./lead-item";
+import type { Lender } from "./lender";
 
 export interface Lead
 	extends Model<InferAttributes<Lead>, InferCreationAttributes<Lead>> {
@@ -45,6 +49,9 @@ export interface Lead
 	isDemo: CreationOptional<boolean>;
 	createdAt: CreationOptional<Date>;
 	updatedAt: CreationOptional<Date>;
+	items?: NonAttribute<LeadItem[]>;
+	slots?: NonAttribute<BookingSlot[]>;
+	lender?: NonAttribute<Lender>;
 }
 
 export function defineLead(sequelize: Sequelize) {

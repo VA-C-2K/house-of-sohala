@@ -30,3 +30,25 @@ export const paymentKinds = [
 export const paymentMethods = ["cash", "upi", "card", "bank", "other"] as const;
 
 export const maxCustomerDays = 10;
+
+export const tapChannels = ["whatsapp", "call"] as const;
+
+export const tapHold = {
+	hours: 2,
+	nightFrom: 21,
+	nightTo: 9,
+	until: 11,
+} as const;
+
+export const enquiryHoldHours = 24;
+
+export const maxBookingDays = 90;
+
+export const maxCartItems = 20;
+
+export const leadActions = [
+	"accept",
+	"decline",
+	"not_booked",
+	"release",
+] as const;

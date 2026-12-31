@@ -33,6 +33,13 @@ export function findShownListings(
 	});
 }
 
+export function findShownItems(db: Db, ids: number[]) {
+	return db.Listing.findAll({
+		where: { id: ids, ...shownListing },
+		include: [ofShownLender(db), { model: db.ListingSize, as: "sizes" }],
+	});
+}
+
 export async function toPublicListings(
 	{ ListingSize }: Db,
 	listings: Listing[],

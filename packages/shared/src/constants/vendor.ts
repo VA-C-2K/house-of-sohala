@@ -4,5 +4,3 @@ export const vendorCategories = [
 	"feta",
 	"makeup",
 ] as const;
-
-export const vendorStatuses = ["pending", "approved"] as const;

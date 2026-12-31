@@ -1,9 +1,199 @@
 import type { z } from "zod";
+import type {
+	leadChannels,
+	leadStatuses,
+	paymentKinds,
+	paymentMethods,
+} from "../constants/booking";
 import type { languages } from "../constants/languages";
-import type { vendorCategories, vendorStatuses } from "../constants/vendor";
-import type { vendorListQuerySchema } from "../schemas/vendor";
+import type {
+	lenderKinds,
+	lenderPlans,
+	lenderStatuses,
+	memberRoles,
+} from "../constants/lender";
+import type { occasions } from "../constants/listing";
+import type { vendorCategories } from "../constants/vendor";
+import type { lenderCreateSchema, lenderUpdateSchema } from "../schemas/lender";
+import type { listingSchema } from "../schemas/listing";
+import type { profileUpdateSchema, tokenClaimsSchema } from "../schemas/user";
 
 export type Lang = (typeof languages)[number];
 export type VendorCategory = (typeof vendorCategories)[number];
-export type VendorStatus = (typeof vendorStatuses)[number];
-export type VendorListQuery = z.infer<typeof vendorListQuerySchema>;
+export type Occasion = (typeof occasions)[number];
+export type Person = "her" | "him";
+export type LenderStatus = (typeof lenderStatuses)[number];
+export type TokenClaims = z.infer<typeof tokenClaimsSchema>;
+export type ProfileUpdate = z.infer<typeof profileUpdateSchema>;
+export type LenderKind = (typeof lenderKinds)[number];
+export type LenderPlan = (typeof lenderPlans)[number];
+export type MemberRole = (typeof memberRoles)[number];
+export type LeadChannel = (typeof leadChannels)[number];
+export type LeadStatus = (typeof leadStatuses)[number];
+export type PaymentKind = (typeof paymentKinds)[number];
+export type PaymentMethod = (typeof paymentMethods)[number];
+
+export type Team = { id: number; name: string; active: boolean };
+
+export type Job = {
+	id?: number;
+	date: string;
+	start: string;
+	end: string;
+	place: string;
+	teamId: number;
+};
+
+export type Payment = {
+	kind: PaymentKind;
+	amount: number;
+	method: PaymentMethod;
+	date: string;
+	note?: string;
+	addedBy: string;
+};
+
+export type VendorSummary = {
+	id: number;
+	name: string;
+	category: VendorCategory;
+	area: string;
+	distance?: number;
+	people?: Person[];
+	photos?: string[];
+	years?: number;
+	packages?: ServicePackage[];
+	hidden?: boolean;
+};
+
+export type VendorDetails = VendorSummary & {
+	about?: string;
+	address?: string;
+	hours?: string;
+	approvedOn?: string;
+	mapsLink?: string;
+	instagram?: string;
+	instagramPhotos?: string[];
+	styles?: string[];
+	team?: number;
+	travelKm?: number;
+	rating?: { stars: number; count: number };
+	review?: { name: string; text: string };
+};
+
+export type ServicePackage = {
+	name: string;
+	details?: string;
+	price: number;
+	kind?: string;
+	where?: string;
+	included?: string[];
+	note?: string;
+};
+
+export type Listing = {
+	id: number;
+	name: string;
+	category: "clothes" | "jewellery";
+	person: Person | "both";
+	kind?: string;
+	price: number;
+	worth: number;
+	colour: string;
+	occasions: Occasion[];
+	sizes: string[];
+	parts?: string[];
+	code?: string;
+	isPrivate?: boolean;
+	deposit: number;
+	note?: string;
+	photos: string[];
+	vendor: VendorSummary;
+};
+
+export type MyLender = {
+	id: number;
+	name: string;
+	kind: LenderKind;
+	status: LenderStatus;
+	role: MemberRole;
+};
+
+export type Me = {
+	id: string;
+	email: string;
+	name: string;
+	phone: string | null;
+	isAdmin: boolean;
+	lenders: MyLender[];
+};
+
+export type LenderCreate = z.infer<typeof lenderCreateSchema>;
+export type LenderUpdate = z.infer<typeof lenderUpdateSchema>;
+export type ListingInput = z.infer<typeof listingSchema>;
+
+export type Business = {
+	id: number;
+	kind: LenderKind;
+	name: string;
+	area: string;
+	address: string;
+	phone: string;
+	whatsapp: string;
+	lat: number | null;
+	lng: number | null;
+	coverPhotoKey: string | null;
+	styles: string[];
+	teams: Team[];
+	profile: NonNullable<LenderUpdate["profile"]>;
+	status: LenderStatus;
+	approvedAt: string | null;
+	createdAt: string;
+};
+
+export type BusinessListing = ListingInput & { id: number };
+
+export type PublicListing = Pick<
+	BusinessListing,
+	| "id"
+	| "name"
+	| "category"
+	| "person"
+	| "type"
+	| "colour"
+	| "price"
+	| "worth"
+	| "deposit"
+	| "note"
+	| "venue"
+	| "included"
+	| "occasions"
+	| "photos"
+> & { lenderId: number; sizes: string[] };
+
+export type PublicLender = Pick<
+	Business,
+	| "id"
+	| "kind"
+	| "name"
+	| "area"
+	| "address"
+	| "lat"
+	| "lng"
+	| "coverPhotoKey"
+	| "styles"
+	| "approvedAt"
+> & {
+	profile: Omit<Business["profile"], "showInstagram">;
+	categories: VendorCategory[];
+	people: Person[];
+};
+
+export type PublicLenderPage = PublicLender & { listings: PublicListing[] };
+
+export type ListingAvailability = {
+	listingId: number;
+	sizes: { size: string; left: number }[];
+};
+
+export type ArtistAvailability = { busy: boolean };

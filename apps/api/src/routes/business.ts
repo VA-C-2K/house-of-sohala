@@ -1,0 +1,45 @@
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import {
+	getBusiness,
+	registerBusiness,
+	updateBusiness,
+} from "../controllers/business";
+import {
+	createListing,
+	getListings,
+	removeListing,
+	updateListing,
+} from "../controllers/listing";
+import { uploadPhoto } from "../controllers/photo";
+import { verifyToken, withUser } from "../middleware/auth";
+import { withLiveDb } from "../middleware/db";
+import { requireMember } from "../middleware/roles";
+import type { AppEnv } from "../types";
+
+const anyMember = requireMember("owner", "staff");
+const ownerOnly = requireMember("owner");
+const photoLimit = bodyLimit({
+	maxSize: 1024 * 1024,
+	onError: (c) => c.json({ message: "Photo is too large" }, 413),
+});
+
+export const businessRoutes = new Hono<AppEnv>();
+
+businessRoutes.use(verifyToken, withLiveDb, withUser);
+businessRoutes.post("/", registerBusiness);
+businessRoutes.get("/:lenderId", anyMember, getBusiness);
+businessRoutes.patch("/:lenderId", ownerOnly, updateBusiness);
+businessRoutes.get("/:lenderId/listings", anyMember, getListings);
+businessRoutes.post("/:lenderId/listings", ownerOnly, createListing);
+businessRoutes.patch(
+	"/:lenderId/listings/:listingId",
+	ownerOnly,
+	updateListing,
+);
+businessRoutes.delete(
+	"/:lenderId/listings/:listingId",
+	ownerOnly,
+	removeListing,
+);
+businessRoutes.post("/:lenderId/photos", ownerOnly, photoLimit, uploadPhoto);

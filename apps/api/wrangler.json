@@ -14,6 +14,9 @@
 	"dev": {
 		"port": 8787
 	},
+	"r2_buckets": [
+		{ "binding": "PHOTOS", "bucket_name": "house-of-sohala-photos" }
+	],
 	"hyperdrive": [
 		{
 			"binding": "HYPERDRIVE_CACHED",

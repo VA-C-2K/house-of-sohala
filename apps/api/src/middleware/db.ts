@@ -2,9 +2,14 @@ import { createDb } from "@sohala/db";
 import { createMiddleware } from "hono/factory";
 import type { AppEnv } from "../types";
 
-export const withDb = createMiddleware<AppEnv>(async (c, next) => {
-	const db = createDb(c.env.HYPERDRIVE_CACHED.connectionString);
-	c.set("db", db);
-	await next();
-	c.executionCtx.waitUntil(db.sequelize.close());
-});
+function withDb(binding: "HYPERDRIVE_CACHED" | "HYPERDRIVE_LIVE") {
+	return createMiddleware<AppEnv>(async (c, next) => {
+		const db = createDb(c.env[binding].connectionString);
+		c.set("db", db);
+		await next();
+		c.executionCtx.waitUntil(db.sequelize.close());
+	});
+}
+
+export const withLiveDb = withDb("HYPERDRIVE_LIVE");
+export const withCachedDb = withDb("HYPERDRIVE_CACHED");

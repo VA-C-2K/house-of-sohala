@@ -1,11 +1,16 @@
 import { z } from "zod";
 import {
+	itemActions,
 	leadActions,
+	maxBookingDays,
 	maxCartItems,
 	maxCustomerDays,
+	paymentKinds,
+	paymentMethods,
 	tapChannels,
 } from "../constants/booking";
 import { idSchema } from "./lender";
+import { phoneSchema } from "./user";
 
 const time = z.iso.time({ precision: -1 });
 const size = z.string().trim().max(20);
@@ -52,8 +57,10 @@ export const leadActionSchema = z.object({
 	jobs,
 });
 
+const amount = z.number().int().positive().max(10_000_000);
+
 export const bookingSchema = z.object({
-	amount: z.number().int().positive().max(10_000_000),
+	amount,
 	items: z.array(item).max(maxCartItems).default([]),
 	outOn: z.iso.date().optional(),
 	backOn: z.iso.date().optional(),
@@ -61,6 +68,50 @@ export const bookingSchema = z.object({
 });
 
 const note = z.string().trim().max(300).optional();
+
+export const shopBookingSchema = z.object({
+	name: z.string().trim().min(1).max(80),
+	phone: phoneSchema,
+	amount: amount.nullable().default(null),
+	date: z.iso.date(),
+	days: z.number().int().min(1).max(maxBookingDays).default(1),
+	outOn: z.iso.date().optional(),
+	backOn: z.iso.date().optional(),
+	items: z.array(item).max(maxCartItems).default([]),
+	jobs,
+});
+
+export const importSchema = z.object({
+	rows: z.array(z.record(z.string(), z.unknown())).min(1).max(50),
+	save: z.boolean().default(false),
+});
+
+export const alertSchema = z.object({
+	listingId: idSchema,
+	size: size.optional(),
+	date: event.date,
+	days: event.days,
+});
+
+export const itemMoveSchema = z.object({ action: z.enum(itemActions) });
+
+export const paymentSchema = z.object({
+	kind: z.enum(paymentKinds),
+	amount,
+	method: z.enum(paymentMethods),
+	date: z.iso.date(),
+	note,
+});
+
+export const closedDaySchema = z.object({
+	date: z.iso.date(),
+	closed: z.boolean(),
+});
+
+export const registerSchema = z.object({
+	from: z.iso.date().optional(),
+	to: z.iso.date().optional(),
+});
 
 export const dateChangeSchema = z.object({ date: z.iso.date() });
 

@@ -3,6 +3,7 @@ import {
 	type cancelDecisionSchema,
 	type cancelSchema,
 	dateChangeReplyHours,
+	leadChannels,
 } from "@sohala/shared";
 import type { z } from "zod";
 import { addDays, indiaDay, isArtistBusy } from "./availability";
@@ -13,6 +14,18 @@ import { indiaTime, lockLead, lockLender, lockSizes } from "./lead";
 type Side = { lenderId: number } | { customerId: string };
 
 const day = 24 * 60 * 60 * 1000;
+
+const gone = "already_out";
+
+const hasGoneOut = async (
+	{ LeadItem }: Db,
+	leadId: number,
+	transaction: Transaction,
+) =>
+	(await LeadItem.count({
+		where: { leadId, wentOutAt: { [Op.ne]: null } },
+		transaction,
+	})) > 0;
 
 const eventEnd = ({ eventDate, days }: Lead) => addDays(eventDate, days - 1);
 
@@ -63,10 +76,11 @@ export function askDateChange(
 		const lead = await lockLead(db, { id, customerId }, transaction);
 		if (!lead) return null;
 		if (lead.status !== "booked") {
-			return "Only a confirmed booking can change its date";
+			return "date_change_unconfirmed";
 		}
-		if (lead.eventDate < indiaDay()) return "The date has passed";
-		if (date === lead.eventDate) return "That is the current date";
+		if (lead.eventDate < indiaDay()) return "date_passed";
+		if (date === lead.eventDate) return "same_date";
+		if (await hasGoneOut(db, id, transaction)) return gone;
 
 		const lender = await lockLender(db, lead.lenderId, transaction);
 		if (lender.kind === "shop") {
@@ -75,7 +89,7 @@ export function askDateChange(
 			const time = lead.eventTime?.slice(0, 5) ?? "00:00";
 			const options = { leadId: id, transaction };
 			if (await isArtistBusy(db, lender, date, time, options)) {
-				return "The artist is not free then";
+				return "artist_busy";
 			}
 		}
 		await db.BookingRequest.create(
@@ -104,7 +118,7 @@ export function answerDateChange(
 		const lead = await lockLead(db, { id, lenderId }, transaction);
 		if (!lead) return null;
 		if (lead.status !== "date_change_requested") {
-			return "There is no date change to answer";
+			return "no_date_change";
 		}
 		const request = await BookingRequest.findOne({
 			where: { leadId: id, status: "pending", type: "date_change" },
@@ -115,7 +129,7 @@ export function answerDateChange(
 
 		if (accept) {
 			const date = request.newDate as string;
-			if (date < indiaDay()) return "That date has passed";
+			if (date < indiaDay()) return "new_date_passed";
 			const lender = await lockLender(db, lenderId, transaction);
 			const { by, ...dates } = shiftDates(lead, date);
 			const isShop = lender.kind === "shop";
@@ -168,9 +182,10 @@ export function askCancel(
 		const lead = await lockLead(db, { id, ...side }, transaction);
 		if (!lead) return null;
 		if (lead.status !== "booked" && lead.status !== "date_change_requested") {
-			return "Only a confirmed booking can be cancelled";
+			return "cancel_unconfirmed";
 		}
-		if (eventEnd(lead) < indiaDay()) return "The date has passed";
+		if (eventEnd(lead) < indiaDay()) return "date_passed";
+		if (await hasGoneOut(db, id, transaction)) return gone;
 
 		await db.BookingRequest.update(
 			{ status: "declined", decidedAt: new Date() },
@@ -211,7 +226,7 @@ export function confirmCancel(
 			},
 			transaction,
 		});
-		if (!request) return "There is nothing to confirm";
+		if (!request) return "nothing_to_confirm";
 		await request.update({ customerConfirms: confirms }, { transaction });
 		return { warnings: [] };
 	});
@@ -250,7 +265,7 @@ export function decideCancel(
 			{ status: approve ? "cancelled" : "booked" },
 			{ transaction },
 		);
-		return { warnings: [] };
+		return { leadId: lead.id };
 	});
 }
 
@@ -262,12 +277,13 @@ export function markCleaning(
 ) {
 	const { sequelize, BlockedDay, LeadItem } = db;
 	return sequelize.transaction(async (transaction) => {
-		const lead = await lockLead(db, { id, lenderId }, transaction);
+		const where = { id, lenderId, channel: [...leadChannels] };
+		const lead = await lockLead(db, where, transaction);
 		if (!lead) return null;
-		if (lead.status !== "booked" || !lead.backOn) {
-			return "Only a confirmed booking can have a cleaning day";
+		const { backOn } = lead;
+		if (lead.status !== "booked" || !backOn) {
+			return "cleaning_unconfirmed";
 		}
-		const next = addDays(lead.backOn, 1);
 		const items = await LeadItem.findAll({
 			where: { leadId: id, listingSizeId: { [Op.ne]: null } },
 			transaction,
@@ -281,6 +297,10 @@ export function markCleaning(
 		const warnings: string[] = [];
 		if (mark) {
 			for (const size of sizes) {
+				const back = items.find(
+					({ listingSizeId }) => listingSizeId === size.id,
+				)?.cameBackAt;
+				const next = addDays(back ? indiaDay(back) : backOn, 1);
 				const skip = {
 					customerId: lead.customerId,
 					eventDate: next,
@@ -290,17 +310,17 @@ export function markCleaning(
 				if (!(await isFree(db, size, next, options))) {
 					warnings.push(`Another booking needs this piece on ${next}`);
 				}
+				await BlockedDay.create(
+					{
+						lenderId,
+						listingSizeId: size.id,
+						day: next,
+						reason: "cleaning",
+						leadId: id,
+					},
+					{ transaction },
+				);
 			}
-			await BlockedDay.bulkCreate(
-				sizes.map((size) => ({
-					lenderId,
-					listingSizeId: size.id,
-					day: next,
-					reason: "cleaning" as const,
-					leadId: id,
-				})),
-				{ transaction },
-			);
 		}
 		await lead.update({ cleaningMarked: mark }, { transaction });
 		return { warnings };

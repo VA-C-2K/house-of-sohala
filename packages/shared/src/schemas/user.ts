@@ -9,9 +9,11 @@ export const tokenClaimsSchema = z.object({
 	user_metadata: z.object({ full_name: z.string().optional() }).optional(),
 });
 
+export const phoneSchema = z.string().regex(/^\+?\d{10,15}$/);
+
 export const profileUpdateSchema = z
 	.object({
-		phone: z.string().regex(/^\+?\d{10,15}$/),
+		phone: phoneSchema,
 		cart: z
 			.array(
 				z.object({

@@ -4,6 +4,7 @@ import {
 	UniqueConstraintError,
 } from "@sohala/db";
 import {
+	apiError,
 	type BusinessListing,
 	basicLimits,
 	idSchema,
@@ -17,6 +18,7 @@ import {
 	saveListing,
 	toBusinessListing,
 } from "../services/listing";
+import { planOn } from "../services/plan";
 import type { AppEnv } from "../types";
 
 const newListing = {
@@ -37,6 +39,17 @@ const newListing = {
 	sizes: [{ size: "", pieces: 1, isAvailable: true }],
 };
 
+export function toDraft(body: object, old?: Listing | null) {
+	const draft: Record<string, unknown> = {
+		...(old?.get({ plain: true }) ?? newListing),
+		...body,
+	};
+	if (draft.category === "feta" || draft.category === "makeup") {
+		draft.person ??= "both";
+	}
+	return draft;
+}
+
 function findRequested(c: Context<AppEnv>) {
 	const id = idSchema.safeParse(c.req.param("listingId"));
 	return id.success
@@ -46,16 +59,12 @@ function findRequested(c: Context<AppEnv>) {
 
 async function save(c: Context<AppEnv>, old: Listing | null) {
 	const body = await c.req.json().catch(() => null);
-	const draft = { ...(old?.get({ plain: true }) ?? newListing), ...body };
-	if (draft.category === "feta" || draft.category === "makeup") {
-		draft.person ??= "both";
-	}
-	const item = listingSchema.safeParse(draft);
+	const item = listingSchema.safeParse(toDraft(body, old));
 	if (!body || !item.success) {
-		const message = item.success
-			? "Send the item"
-			: z.prettifyError(item.error);
-		return c.json({ message }, 400);
+		const error = item.success
+			? apiError("send_item")
+			: apiError("invalid", z.prettifyError(item.error));
+		return c.json(error, 400);
 	}
 
 	const { db, member } = c.var;
@@ -66,26 +75,24 @@ async function save(c: Context<AppEnv>, old: Listing | null) {
 	const kind =
 		category === "clothes" || category === "jewellery" ? "shop" : category;
 	if (kind !== lender.kind) {
-		return c.json({ message: "This business cannot list that" }, 400);
+		return c.json(apiError("wrong_kind"), 400);
 	}
 	if (photos.some((key) => !key.startsWith(`${lender.id}/`))) {
-		return c.json({ message: "Photo not found" }, 400);
+		return c.json(apiError("photo_not_found"), 400);
 	}
 	if (
 		!old &&
-		lender.plan === "basic" &&
+		planOn(lender) === "basic" &&
 		(await db.Listing.count({ where: { lenderId: lender.id } })) >=
 			basicLimits.items
 	) {
-		const message = `The Basic plan allows ${basicLimits.items} items`;
-		return c.json({ message }, 403);
+		return c.json(apiError("plan_item_limit"), 403);
 	}
 
 	try {
 		const id = await saveListing(db, old, lender.id, item.data);
 		if (id === null) {
-			const message = "That many pieces are already booked or held";
-			return c.json({ message }, 409);
+			return c.json(apiError("pieces_in_use"), 409);
 		}
 		const saved = await findListing(db, lender.id, id);
 		return c.json<BusinessListing>(
@@ -94,10 +101,10 @@ async function save(c: Context<AppEnv>, old: Listing | null) {
 		);
 	} catch (error) {
 		if (error instanceof UniqueConstraintError) {
-			return c.json({ message: "Another item has this code" }, 409);
+			return c.json(apiError("code_taken"), 409);
 		}
 		if (error instanceof ForeignKeyConstraintError) {
-			return c.json({ message: "This size has bookings or enquiries" }, 409);
+			return c.json(apiError("size_in_use"), 409);
 		}
 		throw error;
 	}
@@ -114,20 +121,18 @@ export function createListing(c: Context<AppEnv>) {
 
 export async function updateListing(c: Context<AppEnv>) {
 	const listing = await findRequested(c);
-	if (!listing) return c.json({ message: "Item not found" }, 404);
+	if (!listing) return c.json(apiError("item_not_found"), 404);
 	return save(c, listing);
 }
 
 export async function removeListing(c: Context<AppEnv>) {
 	const listing = await findRequested(c);
-	if (!listing) return c.json({ message: "Item not found" }, 404);
+	if (!listing) return c.json(apiError("item_not_found"), 404);
 	try {
 		await listing.destroy();
 	} catch (error) {
 		if (error instanceof ForeignKeyConstraintError) {
-			const message =
-				"This item has bookings or enquiries, so it can only be hidden";
-			return c.json({ message }, 409);
+			return c.json(apiError("item_in_use"), 409);
 		}
 		throw error;
 	}

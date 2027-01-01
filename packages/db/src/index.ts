@@ -9,6 +9,7 @@ export * from "./models/booking-request";
 export * from "./models/booking-slot";
 export * from "./models/daily-count";
 export * from "./models/fee";
+export * from "./models/feedback";
 export * from "./models/lead";
 export * from "./models/lead-item";
 export * from "./models/lender";

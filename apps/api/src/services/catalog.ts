@@ -5,38 +5,59 @@ import type {
 	PublicListing,
 	VendorCategory,
 } from "@sohala/shared";
+import { indiaDay } from "./availability";
+import { findUnpaid } from "./plan";
 
-const shownLender = { status: "approved", plan: "full" } as const;
+async function shownLender(db: Db) {
+	const today = indiaDay();
+	const unpaid = await findUnpaid(db);
+	return {
+		status: "approved" as const,
+		[Op.and]: [
+			{
+				[Op.or]: [
+					{
+						plan: "full" as const,
+						planStartsOn: { [Op.or]: [{ [Op.is]: null }, { [Op.gt]: today }] },
+					},
+					{ nextPlan: "full" as const, planStartsOn: { [Op.lte]: today } },
+				],
+			},
+			...(unpaid.length > 0 ? [{ id: { [Op.notIn]: unpaid } }] : []),
+		],
+	};
+}
 const shownListing = { status: "live", isPrivate: false } as const;
 
-const ofShownLender = ({ Lender }: Db) => ({
-	model: Lender,
+const ofShownLender = async (db: Db) => ({
+	model: db.Lender,
 	as: "lender",
 	attributes: [],
-	where: shownLender,
+	where: await shownLender(db),
 	required: true,
 });
 
-export function findShownLender(db: Db, id: number) {
-	return db.Lender.findOne({ where: { id, ...shownLender }, raw: true });
+export async function findShownLender(db: Db, id: number) {
+	const where = { id, ...(await shownLender(db)) };
+	return db.Lender.findOne({ where, raw: true });
 }
 
-export function findShownListings(
+export async function findShownListings(
 	db: Db,
-	where: { id?: number | number[]; lenderId?: number } = {},
+	where: { id?: number | number[]; lenderId?: number | number[] } = {},
 ) {
 	return db.Listing.findAll({
 		where: { ...where, ...shownListing },
-		include: ofShownLender(db),
+		include: await ofShownLender(db),
 		order: [["id", "DESC"]],
 		raw: true,
 	});
 }
 
-export function findShownItems(db: Db, ids: number[]) {
+export async function findShownItems(db: Db, ids: number[]) {
 	return db.Listing.findAll({
 		where: { id: ids, ...shownListing },
-		include: [ofShownLender(db), { model: db.ListingSize, as: "sizes" }],
+		include: [await ofShownLender(db), { model: db.ListingSize, as: "sizes" }],
 	});
 }
 
@@ -79,9 +100,9 @@ export async function toPublicListings(
 	}));
 }
 
-export function findShownLenders({ Lender }: Db) {
-	return Lender.findAll({
-		where: shownLender,
+export async function findShownLenders(db: Db, ids?: number[]) {
+	return db.Lender.findAll({
+		where: { ...(ids && { id: ids }), ...(await shownLender(db)) },
 		order: [["id", "ASC"]],
 		raw: true,
 	});

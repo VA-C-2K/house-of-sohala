@@ -5,6 +5,7 @@ import type {
 	paymentKinds,
 	paymentMethods,
 } from "../constants/booking";
+import type { ErrorCode } from "../constants/errors";
 import type { languages } from "../constants/languages";
 import type {
 	lenderKinds,
@@ -19,9 +20,12 @@ import type {
 	contactSchema,
 	enquirySchema,
 	leadActionSchema,
+	paymentSchema,
+	shopBookingSchema,
 } from "../schemas/lead";
 import type { lenderCreateSchema, lenderUpdateSchema } from "../schemas/lender";
 import type { listingSchema } from "../schemas/listing";
+import type { likeSchema } from "../schemas/social";
 import type { profileUpdateSchema, tokenClaimsSchema } from "../schemas/user";
 
 export type Lang = (typeof languages)[number];
@@ -51,6 +55,7 @@ export type Job = {
 };
 
 export type Payment = {
+	id: number;
 	kind: PaymentKind;
 	amount: number;
 	method: PaymentMethod;
@@ -135,6 +140,8 @@ export type Me = {
 	cart: CartItem[];
 };
 
+export type ApiError = { code: ErrorCode; message: string };
+
 export type LenderCreate = z.infer<typeof lenderCreateSchema>;
 export type LenderUpdate = z.infer<typeof lenderUpdateSchema>;
 export type ListingInput = z.infer<typeof listingSchema>;
@@ -155,6 +162,7 @@ export type Business = {
 	profile: NonNullable<LenderUpdate["profile"]>;
 	status: LenderStatus;
 	approvedAt: string | null;
+	rejectReason: string | null;
 	createdAt: string;
 };
 
@@ -199,11 +207,52 @@ export type PublicLender = Pick<
 export type PublicLenderPage = PublicLender & {
 	listings: PublicListing[];
 	reviews: PublicReview[];
+	feedback: PublicFeedback[];
+};
+
+export type PublicListingPage = PublicListing & {
+	feedback: PublicFeedback[];
+};
+
+export type PublicFeedback = {
+	id: number;
+	listingId: number | null;
+	name: string;
+	rating: number;
+	comment: string | null;
+	photos: string[];
+	booked: boolean;
+	date: string;
+};
+
+export type AdminFeedback = PublicFeedback & {
+	reports: number;
+	lender: { id: number; name: string };
+};
+
+export type Like = z.infer<typeof likeSchema>;
+
+export type Likes = {
+	listings: {
+		id: number;
+		lenderId: number;
+		name: string;
+		category: VendorCategory;
+		photo: string | null;
+		price: number | null;
+	}[];
+	businesses: {
+		id: number;
+		kind: LenderKind;
+		name: string;
+		photo: string | null;
+		price: number | null;
+	}[];
 };
 
 export type ListingAvailability = {
 	listingId: number;
-	sizes: { size: string; left: number }[];
+	sizes: { size: string; left: number; pieces: number }[];
 };
 
 export type ArtistAvailability = { busy: boolean };
@@ -212,6 +261,7 @@ export type ContactInput = z.input<typeof contactSchema>;
 export type EnquiryInput = z.input<typeof enquirySchema>;
 export type LeadActionInput = z.input<typeof leadActionSchema>;
 export type BookingInput = z.input<typeof bookingSchema>;
+export type ShopBookingInput = z.input<typeof shopBookingSchema>;
 
 export type ContactResult = {
 	ref: string;
@@ -231,11 +281,14 @@ export type EnquiryResult = {
 };
 
 export type LeadLine = {
+	id: number;
 	listingId: number;
 	name: string;
 	size: string | null;
 	price: number | null;
 	holdUntil: string | null;
+	wentOutAt: string | null;
+	cameBackAt: string | null;
 };
 
 export type LeadView = {
@@ -284,9 +337,72 @@ export type LenderLead = LeadView & {
 	answer: boolean | null;
 	review: Review | null;
 	cleaningMarked: boolean | null;
+	payments: Payment[];
+	balance: number | null;
 };
 
 export type LeadResult = LenderLead & { warnings: string[] };
+
+export type PaymentInput = z.input<typeof paymentSchema>;
+
+export type MonthResult = {
+	month: string;
+	views: number;
+	contacts: number;
+	bookings: number;
+	value: number;
+};
+
+export type AskResult = {
+	filters: {
+		category: PublicListing["category"] | null;
+		person: "her" | "him" | null;
+		occasion: string | null;
+		type: string | null;
+		colour: string | null;
+		maxPrice: number | null;
+	} | null;
+	listings: PublicListing[];
+};
+
+export type ImportResult = {
+	saved: boolean;
+	good: number;
+	problems: (ApiError & { row: number })[];
+};
+
+export type FeeBill = {
+	id: number;
+	month: string;
+	amount: number;
+	dueOn: string;
+	paidAt: string | null;
+};
+
+export type PlanInfo = {
+	plan: LenderPlan;
+	nextPlan: LenderPlan | null;
+	startsOn: string | null;
+	price: number;
+	free: {
+		from: string;
+		atLeastUntil: string;
+		atMostUntil: string;
+		leads: number;
+		bookings: number;
+	} | null;
+	locked: boolean;
+	fees: FeeBill[];
+};
+
+export type Member = {
+	id: number;
+	email: string;
+	role: MemberRole;
+	name: string | null;
+};
+
+export type Register = { bookings: LenderLead[]; closedDays: string[] };
 
 export type CartItem = { listingId: number; size?: string };
 

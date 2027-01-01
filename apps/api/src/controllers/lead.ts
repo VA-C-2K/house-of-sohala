@@ -1,5 +1,6 @@
 import {
 	answerSchema,
+	apiError,
 	type ContactResult,
 	type CustomerLead,
 	cancelConfirmSchema,
@@ -22,6 +23,7 @@ import {
 	sendEnquiry,
 	toCustomerLead,
 } from "../services/lead";
+import { andTell, notifyLead, notifyLender } from "../services/notify";
 import { askCancel, askDateChange, confirmCancel } from "../services/request";
 import { answerBooked } from "../services/review";
 import type { AppEnv } from "../types";
@@ -39,37 +41,48 @@ async function readVisit<T extends z.ZodType<{ date: string }>>(
 	schema: T,
 ) {
 	const body = schema.safeParse(await c.req.json().catch(() => null));
-	if (!body.success) return { error: z.prettifyError(body.error) };
-	if (body.data.date < indiaDay()) return { error: "Pick a date from today" };
-	if (!c.var.user.phone) return { error: "Add your phone number first" };
+	if (!body.success) {
+		return { error: apiError("invalid", z.prettifyError(body.error)) };
+	}
+	if (body.data.date < indiaDay()) return { error: apiError("past_date") };
+	if (!c.var.user.phone) return { error: apiError("phone_required") };
 	return { data: body.data };
 }
 
 export async function createContact(c: Context<AppEnv>) {
 	const { data, error } = await readVisit(c, contactSchema);
-	if (!data) return c.json({ message: error }, 400);
+	if (!data) return c.json(error, 400);
 	const { db, user } = c.var;
 	const lender = await findShownLender(db, data.lenderId);
-	if (!lender) return c.json({ message: "Business not found" }, 404);
+	if (!lender) return c.json(apiError("business_not_found"), 404);
 
 	let choice = null;
 	if (data.listingId) {
 		const [listing] = await findShownItems(db, [data.listingId]);
 		if (listing?.lenderId !== lender.id) {
-			return c.json({ message: "Item not found" }, 404);
+			return c.json(apiError("item_not_found"), 404);
 		}
 		const size = pickSize(listing, data.size);
 		if (size === undefined) {
-			return c.json({ message: "This item does not have that size" }, 400);
+			return c.json(apiError("size_missing"), 400);
 		}
 		choice = { listing, size };
 	}
 	const isShop = lender.kind === "shop";
-	const { ref, holdUntil } = await contact(db, user, lender, choice, {
-		...data,
-		days: isShop ? data.days : 1,
-		time: isShop ? undefined : data.time,
-	});
+	const { ref, holdUntil, newLeadId } = await contact(
+		db,
+		user,
+		lender,
+		choice,
+		{
+			...data,
+			days: isShop ? data.days : 1,
+			time: isShop ? undefined : data.time,
+		},
+	);
+	if (newLeadId) {
+		await notifyLead(db, newLeadId, "lender", "lead_new", "New contact");
+	}
 	return c.json<ContactResult>({
 		ref,
 		phone: lender.phone,
@@ -81,14 +94,14 @@ export async function createContact(c: Context<AppEnv>) {
 
 export async function createEnquiry(c: Context<AppEnv>) {
 	const { data, error } = await readVisit(c, enquirySchema);
-	if (!data) return c.json({ message: error }, 400);
+	if (!data) return c.json(error, 400);
 	const { db, user } = c.var;
 	const listings = await findShownItems(
 		db,
 		data.items.map(({ listingId }) => listingId),
 	);
 	if (!data.time && listings.some((listing) => !isPiece(listing))) {
-		return c.json({ message: "Pick a time" }, 400);
+		return c.json(apiError("time_required"), 400);
 	}
 
 	const choices = new Map<string, Parameters<typeof sendEnquiry>[2][number]>();
@@ -116,6 +129,13 @@ export async function createEnquiry(c: Context<AppEnv>) {
 
 	const result = await sendEnquiry(db, user, [...choices.values()], busy, data);
 	result.skipped.push(...unavailable);
+	for (const { lenderId, ref } of result.sent) {
+		await notifyLender(db, lenderId, {
+			type: "enquiry_new",
+			body: `New enquiry, answer within 24 hours: ${ref}, ${data.date}`,
+			link: `lead/${ref}`,
+		});
+	}
 	return c.json(result, result.sent.length > 0 ? 201 : 200);
 }
 
@@ -127,9 +147,13 @@ export async function getMyLeads(c: Context<AppEnv>) {
 export async function cancelLead(c: Context<AppEnv>) {
 	const id = idSchema.safeParse(c.req.param("leadId"));
 	const { db, user } = c.var;
-	const result = id.success ? await cancelEnquiry(db, user.id, id.data) : null;
-	if (result === null) return c.json({ message: "Enquiry not found" }, 404);
-	if (typeof result === "string") return c.json({ message: result }, 409);
+	const result = id.success
+		? await andTell(await cancelEnquiry(db, user.id, id.data), () =>
+				notifyLead(db, id.data, "lender", "enquiry_cancelled", "Cancelled"),
+			)
+		: null;
+	if (result === null) return c.json(apiError("enquiry_not_found"), 404);
+	if (typeof result === "string") return c.json(apiError(result), 409);
 	return replyLead(c)(null, result);
 }
 
@@ -142,15 +166,17 @@ export async function changeDate(c: Context<AppEnv>) {
 		await readJson(c),
 		async (id, { date }) =>
 			date < indiaDay()
-				? "Pick a date from today"
-				: askDateChange(db, user.id, id, date),
+				? ("past_date" as const)
+				: andTell(await askDateChange(db, user.id, id, date), () =>
+						notifyLead(db, id, "lender", "date_change_asked", "New date asked"),
+					),
 		replyLead(c),
 	);
 }
 
 export async function requestCancel(c: Context<AppEnv>) {
 	const form = await readCancel(c);
-	if (!form) return c.json({ message: "Send a small photo as proof" }, 400);
+	if (!form) return c.json(apiError("proof_invalid"), 400);
 	const { db, user } = c.var;
 	const side = { customerId: user.id };
 	return change(
@@ -158,7 +184,11 @@ export async function requestCancel(c: Context<AppEnv>) {
 		"leadId",
 		cancelSchema,
 		form.fields,
-		(id, data) => askCancel(db, user.id, id, side, data, form.saveProof),
+		async (id, data) =>
+			andTell(
+				await askCancel(db, user.id, id, side, data, form.saveProof),
+				() => notifyLead(db, id, "lender", "cancel_asked", "Cancel asked"),
+			),
 		replyLead(c),
 	);
 }

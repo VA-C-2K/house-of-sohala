@@ -1,20 +1,26 @@
+import { apiError } from "@sohala/shared";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { runJobs } from "./jobs";
 import { limitBody } from "./middleware/limits";
 import { routes } from "./routes";
 import type { AppEnv } from "./types";
 
-const app = new Hono<AppEnv>();
+export const app = new Hono<AppEnv>();
 
 app.use(limitBody);
 app.route("/", routes);
 
 app.onError((error, c) => {
 	if (error instanceof HTTPException) {
-		return c.json({ message: "Sign in again" }, error.status);
+		return c.json(apiError("sign_in_again"), error.status);
 	}
 	console.error(error);
-	return c.json({ message: "Something went wrong" }, 500);
+	return c.json(apiError("server_error"), 500);
 });
 
-export default app;
+export default {
+	fetch: app.fetch,
+	scheduled: ({ cron }: { cron: string }, env: AppEnv["Bindings"]) =>
+		runJobs(env, cron),
+};

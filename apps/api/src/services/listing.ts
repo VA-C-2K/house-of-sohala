@@ -1,4 +1,4 @@
-import type { Db, Listing } from "@sohala/db";
+import type { Db, Listing, Transaction } from "@sohala/db";
 import type { BusinessListing, ListingInput } from "@sohala/shared";
 import { indiaDay, takenDays } from "./availability";
 
@@ -27,9 +27,11 @@ export function saveListing(
 	listing: Listing | null,
 	lenderId: number,
 	{ sizes, ...values }: ListingInput,
+	parent?: Transaction,
 ) {
 	const { sequelize, Listing, ListingSize } = db;
-	return sequelize.transaction(async (transaction) => {
+	const options = { transaction: parent };
+	return sequelize.transaction(options, async (transaction) => {
 		const rows = listing?.sizes ?? [];
 		const lowered = rows.filter((row) =>
 			sizes.some(

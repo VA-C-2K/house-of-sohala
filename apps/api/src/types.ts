@@ -8,6 +8,14 @@ export type AppEnv = {
 		WRITE_LIMIT: {
 			limit(options: { key: string }): Promise<{ success: boolean }>;
 		};
+		ASK_LIMIT: {
+			limit(options: { key: string }): Promise<{ success: boolean }>;
+		};
+		AI: {
+			run(model: string, input: object): Promise<{ response?: unknown }>;
+		};
+		GEMINI_API_KEY?: string;
+		VAPID_PUBLIC_KEY?: string;
 		PHOTOS: {
 			put(
 				key: string,
@@ -18,6 +26,7 @@ export type AppEnv = {
 				body: ReadableStream;
 				httpMetadata?: { contentType?: string };
 			} | null>;
+			delete(key: string): Promise<void>;
 			list(options: {
 				prefix: string;
 				limit: number;

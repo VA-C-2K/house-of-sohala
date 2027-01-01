@@ -29,12 +29,12 @@ export function answerBooked(
 		const lead = await lockLead(db, { id, customerId }, transaction);
 		if (!lead) return null;
 		if (!(answerableStatuses as readonly string[]).includes(lead.status)) {
-			return "You cannot answer for this one";
+			return "cannot_answer";
 		}
 		if (addDays(lead.eventDate, lead.days - 1) >= indiaDay()) {
-			return "You can answer after the event date";
+			return "answer_after_event";
 		}
-		if (lead.customerSays !== null) return "You have already answered";
+		if (lead.customerSays !== null) return "already_answered";
 		if (rating !== undefined) {
 			const isMember = await db.LenderMember.count({
 				where: {
@@ -43,7 +43,7 @@ export function answerBooked(
 				},
 				transaction,
 			});
-			if (isMember > 0) return "You cannot review your own business";
+			if (isMember > 0) return "own_review";
 		}
 		await lead.update(
 			{

@@ -85,8 +85,10 @@ export async function takenDays(
 			booked.add(customer);
 			start = lead.outOn ?? start;
 			end = lead.backOn ?? end;
+			const wentOut = item.wentOutAt && indiaDay(item.wentOutAt);
+			if (wentOut && wentOut < start) start = wentOut;
 			if (cameBackAt) end = indiaDay(cameBackAt);
-			else if (end < today) end = today;
+			else if (wentOut && end < today) end = today;
 		} else if (booked.has(customer)) continue;
 
 		for (let day = start; day <= end; day = addDays(day, 1)) {
@@ -128,7 +130,8 @@ export async function piecesLeft(
 			.filter((row) => row.listingId === listingId)
 			.map(({ id, size, pieces, isAvailable }) => {
 				const most = Math.max(0, ...(taken.get(id)?.values() ?? []));
-				return { size, left: isAvailable ? Math.max(0, pieces - most) : 0 };
+				const left = isAvailable ? Math.max(0, pieces - most) : 0;
+				return { size, left, pieces };
 			}),
 	}));
 }

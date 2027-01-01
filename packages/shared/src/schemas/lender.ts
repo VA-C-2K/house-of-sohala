@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { lenderKinds } from "../constants/lender";
+import { lenderKinds, lenderPlans } from "../constants/lender";
 
 export const idSchema = z.coerce.number().int().positive().max(2147483647);
 export const photoKeySchema = z.string().regex(/^\d+\/[0-9a-f-]{36}$/);
@@ -79,6 +79,33 @@ export const lenderUpdateSchema = lenderFields.refine(
 	"Send both lat and lng",
 );
 
-export const lenderReviewSchema = z.object({
-	status: z.enum(["approved", "rejected"]),
+export const memberSchema = z.object({
+	email: z.string().trim().toLowerCase().pipe(z.email()),
 });
+
+export const monthSchema = z.object({
+	month: z
+		.string()
+		.regex(/^20\d\d-(0[1-9]|1[0-2])$/)
+		.optional(),
+});
+
+export const viewSchema = z.object({
+	listingId: idSchema.optional(),
+	lenderId: idSchema.optional(),
+});
+
+export const askSchema = z.object({
+	question: z.string().trim().min(1).max(300),
+});
+
+export const planSchema = z.object({ plan: z.enum(lenderPlans) });
+
+export const feePaidSchema = z.object({ paid: z.boolean() });
+
+export const lenderReviewSchema = z
+	.object({
+		status: z.enum(["approved", "rejected"]),
+		reason: z.string().trim().min(1).max(300).optional(),
+	})
+	.refine(({ status, reason }) => status === "approved" || !!reason);

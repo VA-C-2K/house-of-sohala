@@ -45,6 +45,7 @@ export function toBusiness(lender: Lender): Business {
 		profile: lender.profile as Business["profile"],
 		status: lender.status,
 		approvedAt: lender.approvedAt?.toISOString() ?? null,
+		rejectReason: lender.rejectReason,
 		createdAt: lender.createdAt.toISOString(),
 	};
 }

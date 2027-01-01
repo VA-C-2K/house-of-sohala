@@ -10,9 +10,11 @@ import {
 } from "@sohala/db";
 import {
 	activeBookingStatuses,
+	appChannels,
 	type CustomerLead,
 	type EnquiryResult,
 	enquiryHoldHours,
+	type LeadChannel,
 	type LeadView,
 	type LenderLead,
 	maxActiveHolds,
@@ -60,11 +62,14 @@ export function releaseHolds(
 
 export async function lockLead(
 	{ Lead, BookingRequest }: Db,
-	where: { id: number } & ({ lenderId: number } | { customerId: string }),
+	where: { id: number; channel?: LeadChannel[] } & (
+		| { lenderId: number }
+		| { customerId: string }
+	),
 	transaction: Transaction,
 ) {
 	const lead = await Lead.findOne({
-		where: { ...where, channel: { [Op.ne]: "shop" } },
+		where: { channel: [...appChannels], ...where },
 		lock: true,
 		transaction,
 	});
@@ -177,7 +182,7 @@ export function contact(
 
 		if (existing) {
 			if (canHold) await existing.items?.[0]?.update(hold, { transaction });
-			return { ref: existing.ref, holdUntil };
+			return { ref: existing.ref, holdUntil, newLeadId: null };
 		}
 		const lead = await Lead.create(
 			{
@@ -204,7 +209,7 @@ export function contact(
 				{ transaction },
 			);
 		}
-		return { ref: lead.ref, holdUntil };
+		return { ref: lead.ref, holdUntil, newLeadId: lead.id };
 	});
 }
 
@@ -322,7 +327,7 @@ export function cancelEnquiry(db: Db, customerId: string, id: number) {
 		const lead = await lockLead(db, { id, customerId }, transaction);
 		if (!lead) return null;
 		if (lead.channel !== "enquiry" || lead.status !== "accepted") {
-			return "Only an accepted enquiry can be cancelled here";
+			return "enquiry_cancel_only";
 		}
 		await releaseHolds(db, lead.id, transaction);
 		await lead.update({ status: "cancelled" }, { transaction });
@@ -332,12 +337,18 @@ export function cancelEnquiry(db: Db, customerId: string, id: number) {
 
 export function findLeads(
 	db: Db,
-	where: { id?: number | number[]; lenderId?: number; customerId?: string },
+	where: {
+		id?: number | number[];
+		lenderId?: number;
+		customerId?: string;
+		channel?: LeadChannel[];
+	},
+	limit = 200,
 ) {
 	const { Lead, LeadItem, Listing, ListingSize, BookingSlot, Lender } = db;
 	const { BookingRequest } = db;
 	return Lead.findAll({
-		where: { ...where, channel: { [Op.ne]: "shop" } },
+		where: { channel: [...appChannels], ...where },
 		include: [
 			{
 				model: LeadItem,
@@ -361,7 +372,7 @@ export function findLeads(
 			},
 		],
 		order: [["id", "DESC"]],
-		limit: 200,
+		limit,
 	});
 }
 
@@ -400,6 +411,7 @@ function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 		replyBy: lead.replyBy?.toISOString() ?? null,
 		createdAt: lead.createdAt.toISOString(),
 		items: (lead.items ?? []).map((item) => ({
+			id: item.id,
 			listingId: item.listingId,
 			name: item.listing?.name ?? "",
 			size: item.size?.size || null,
@@ -408,6 +420,8 @@ function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 				item.holdState === "held" && item.holdUntil && item.holdUntil > now
 					? item.holdUntil.toISOString()
 					: null,
+			wentOutAt: item.wentOutAt?.toISOString() ?? null,
+			cameBackAt: item.cameBackAt?.toISOString() ?? null,
 		})),
 		request: request
 			? {
@@ -437,12 +451,28 @@ export function toCustomerLead(lead: Lead): CustomerLead {
 export const indiaTime = (time: Date) =>
 	new Date(time.getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(11, 16);
 
+export function balanceOf({
+	amount,
+	payments,
+}: Pick<Lead, "amount" | "payments">) {
+	if (amount === null) return null;
+	return (payments ?? []).reduce(
+		(left, payment) =>
+			payment.kind === "advance" || payment.kind === "rent"
+				? left - payment.amount
+				: left,
+		amount,
+	);
+}
+
 export function toLenderLead(lead: Lead): LenderLead {
 	return {
 		...toLead(lead, "lender"),
 		answer: lead.lenderSays,
 		review: isPublicReview(lead) ? toReview(lead) : null,
 		cleaningMarked: lead.cleaningMarked,
+		payments: lead.payments ?? [],
+		balance: balanceOf(lead),
 		customerName: lead.customerName,
 		customerPhone: lead.customerPhone,
 		outOn: lead.outOn,

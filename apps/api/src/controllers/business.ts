@@ -1,4 +1,5 @@
 import {
+	apiError,
 	type Business,
 	lenderCreateSchema,
 	lenderUpdateSchema,
@@ -13,7 +14,7 @@ export async function registerBusiness(c: Context<AppEnv>) {
 		await c.req.json().catch(() => null),
 	);
 	if (!body.success) {
-		return c.json({ message: z.prettifyError(body.error) }, 400);
+		return c.json(apiError("invalid", z.prettifyError(body.error)), 400);
 	}
 	const { kind, teams, whatsapp, address, ...values } = body.data;
 	const lender = await createLender(c.var.db, c.var.user, {
@@ -28,7 +29,7 @@ export async function registerBusiness(c: Context<AppEnv>) {
 					? teams
 					: [{ id: 1, name: "", active: true }],
 	});
-	if (!lender) return c.json({ message: "Business limit reached" }, 409);
+	if (!lender) return c.json(apiError("business_limit"), 409);
 	return c.json<Business>(toBusiness(lender), 201);
 }
 
@@ -44,7 +45,7 @@ export async function updateBusiness(c: Context<AppEnv>) {
 		await c.req.json().catch(() => null),
 	);
 	if (!body.success) {
-		return c.json({ message: z.prettifyError(body.error) }, 400);
+		return c.json(apiError("invalid", z.prettifyError(body.error)), 400);
 	}
 	const lender = await c.var.db.Lender.findByPk(c.var.member.lenderId, {
 		rejectOnEmpty: true,
@@ -53,24 +54,28 @@ export async function updateBusiness(c: Context<AppEnv>) {
 
 	const keys = [values.coverPhotoKey, ...(profile?.photos ?? [])];
 	if (keys.some((key) => key && !key.startsWith(`${lender.id}/`))) {
-		return c.json({ message: "Photo not found" }, 400);
+		return c.json(apiError("photo_not_found"), 400);
 	}
 	const isArtist = lender.kind !== "shop";
 	if (teams && isArtist) {
 		const ids = new Set(teams.map(({ id }) => id));
 		const keepsOld = lender.teams.every(({ id }) => ids.has(id));
 		if (!keepsOld || !teams.some(({ active }) => active)) {
-			return c.json({ message: "Switch a team off, do not remove it" }, 400);
+			return c.json(apiError("keep_teams"), 400);
 		}
 	}
 	const moved =
 		values.address !== undefined && values.address !== lender.address;
+	const renamed = values.name !== undefined && values.name !== lender.name;
 
 	await lender.update({
 		...values,
 		...(teams && isArtist && { teams }),
 		...(profile && { profile: { ...lender.profile, ...profile } }),
-		...((moved || lender.status === "rejected") && { status: "pending" }),
+		...((moved || renamed || lender.status === "rejected") && {
+			status: "pending",
+			rejectReason: null,
+		}),
 	});
 	return c.json<Business>(toBusiness(lender));
 }

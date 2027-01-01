@@ -1,4 +1,9 @@
-import { type CartItem, type Me, profileUpdateSchema } from "@sohala/shared";
+import {
+	apiError,
+	type CartItem,
+	type Me,
+	profileUpdateSchema,
+} from "@sohala/shared";
 import type { Context } from "hono";
 import { listMyLenders } from "../services/user";
 import type { AppEnv } from "../types";
@@ -22,7 +27,7 @@ export async function updateMe(c: Context<AppEnv>) {
 		await c.req.json().catch(() => null),
 	);
 	if (!body.success) {
-		return c.json({ message: "Check the phone number or cart" }, 400);
+		return c.json(apiError("profile_invalid"), 400);
 	}
 	await c.var.user.update(body.data);
 	return getMe(c);

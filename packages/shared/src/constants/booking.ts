@@ -29,9 +29,15 @@ export const paymentKinds = [
 
 export const paymentMethods = ["cash", "upi", "card", "bank", "other"] as const;
 
+export const maxPayments = 50;
+
 export const maxCustomerDays = 10;
 
 export const tapChannels = ["whatsapp", "call"] as const;
+
+export const appChannels = [...tapChannels, "enquiry"] as const;
+
+export const itemActions = ["out", "back", "undo"] as const;
 
 export const tapHold = {
 	hours: 2,
@@ -54,6 +60,8 @@ export const leadActions = [
 ] as const;
 
 export const maxActiveHolds = 20;
+
+export const maxAlerts = 20;
 
 export const dateChangeReplyHours = 24;
 

@@ -1,4 +1,4 @@
-import { idSchema } from "@sohala/shared";
+import { apiError, type ErrorCode, idSchema } from "@sohala/shared";
 import type { Context } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../types";
@@ -8,17 +8,17 @@ export async function change<T extends z.ZodType, R extends object>(
 	param: string,
 	schema: T,
 	input: unknown,
-	save: (id: number, data: z.output<T>) => Promise<R | string | null>,
+	save: (id: number, data: z.output<T>) => Promise<R | ErrorCode | null>,
 	reply: (result: R, id: number) => Promise<Response>,
 ) {
 	const body = schema.safeParse(input);
 	if (!body.success) {
-		return c.json({ message: z.prettifyError(body.error) }, 400);
+		return c.json(apiError("invalid", z.prettifyError(body.error)), 400);
 	}
 	const id = idSchema.safeParse(c.req.param(param));
 	const result = id.success ? await save(id.data, body.data) : null;
-	if (result === null) return c.json({ message: "Not found" }, 404);
-	if (typeof result === "string") return c.json({ message: result }, 409);
+	if (result === null) return c.json(apiError("not_found"), 404);
+	if (typeof result === "string") return c.json(apiError(result), 409);
 	return reply(result, id.data as number);
 }
 

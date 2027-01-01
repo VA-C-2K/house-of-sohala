@@ -1,4 +1,4 @@
-import { tokenClaimsSchema } from "@sohala/shared";
+import { apiError, tokenClaimsSchema } from "@sohala/shared";
 import { createMiddleware } from "hono/factory";
 import { jwk } from "hono/jwk";
 import { signIn } from "../services/user";
@@ -25,7 +25,7 @@ export const verifyToken = createMiddleware<AppEnv>((c, next) => {
 export const withUser = createMiddleware<AppEnv>(async (c, next) => {
 	const claims = tokenClaimsSchema.safeParse(c.var.jwtPayload);
 	if (!claims.success) {
-		return c.json({ message: "Sign in with Google" }, 403);
+		return c.json(apiError("google_only"), 403);
 	}
 	c.set("user", await signIn(c.var.db, claims.data));
 	await next();

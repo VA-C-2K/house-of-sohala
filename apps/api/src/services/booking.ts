@@ -26,7 +26,7 @@ import {
 type Action = z.output<typeof leadActionSchema>;
 type Booking = z.output<typeof bookingSchema>;
 
-export const noPiece = "No piece is free for these days";
+export const noPiece = "no_piece";
 
 function hasUnknownTeam(lender: Lender, jobs: Job[]) {
 	const active = lender.teams.filter(({ active }) => active);
@@ -85,6 +85,64 @@ export async function saveJobs(
 	return warnings;
 }
 
+export async function pickItems(
+	{ Listing, ListingSize }: Db,
+	lenderId: number,
+	items: Booking["items"],
+	transaction: Transaction,
+) {
+	const listings = await Listing.findAll({
+		where: { lenderId, id: items.map(({ listingId }) => listingId) },
+		include: { model: ListingSize, as: "sizes" },
+		transaction,
+	});
+	const chosen = new Map<
+		string,
+		{ listingId: number; listingSizeId: number | null; price: number | null }
+	>();
+	for (const item of items) {
+		const listing = listings.find(({ id }) => id === item.listingId);
+		if (!listing) return "item_not_found";
+		const size = pickSize(listing, item.size);
+		if (size === undefined || (size === null && isPiece(listing))) {
+			return "choose_size";
+		}
+		chosen.set(`${listing.id}/${size?.id}`, {
+			listingId: listing.id,
+			listingSizeId: size?.id ?? null,
+			price: listing.price,
+		});
+	}
+	return [...chosen.values()];
+}
+
+export async function checkRoom(
+	db: Db,
+	rows: { listingSizeId: number | null }[],
+	{ outOn, backOn }: { outOn: string; backOn: string },
+	skip: Parameters<typeof isFree>[3]["skip"],
+	transaction: Transaction,
+) {
+	if (backOn < outOn) return "back_before_out";
+	if (backOn >= addDays(outOn, maxBookingDays)) {
+		return "booking_too_long";
+	}
+	const sizes = await lockSizes(
+		db,
+		rows.flatMap(({ listingSizeId }) => listingSizeId ?? []),
+		transaction,
+	);
+	for (const size of sizes) {
+		const free = await isFree(db, size, outOn, {
+			to: backOn,
+			skip,
+			transaction,
+		});
+		if (!free) return noPiece;
+	}
+	return null;
+}
+
 const skipOwn = ({ customerId, eventDate, id }: Lead) => ({
 	customerId,
 	eventDate,
@@ -111,8 +169,8 @@ export function actOnLead(
 		let warnings: string[] = [];
 
 		if (action === "accept") {
-			if (!isWaiting) return "This enquiry can no longer be accepted";
-			if (lead.eventDate < indiaDay()) return "The date has passed";
+			if (!isWaiting) return "cannot_accept";
+			if (lead.eventDate < indiaDay()) return "date_passed";
 			const lender = await lockLender(db, lenderId, transaction);
 			if (lender.kind === "shop") {
 				const sizes = await lockSizes(
@@ -129,8 +187,8 @@ export function actOnLead(
 					if (!free) return noPiece;
 				}
 			} else {
-				if (jobs.length === 0) return "Add the job time and team";
-				if (hasUnknownTeam(lender, jobs)) return "Choose one of your teams";
+				if (jobs.length === 0) return "job_required";
+				if (hasUnknownTeam(lender, jobs)) return "choose_team";
 				warnings = await saveJobs(db, lender, leadId, jobs, transaction);
 			}
 			await db.LeadItem.update(
@@ -142,12 +200,12 @@ export function actOnLead(
 			);
 			await lead.update({ status: "accepted" }, { transaction });
 		} else if (action === "decline") {
-			if (!isWaiting) return "This enquiry can no longer be declined";
+			if (!isWaiting) return "cannot_decline";
 			await releaseHolds(db, leadId, transaction);
 			await lead.update({ status: "declined" }, { transaction });
 		} else if (action === "not_booked") {
 			if (lead.status !== "new" && lead.status !== "accepted") {
-				return "This lead cannot be marked not booked";
+				return "cannot_mark_not_booked";
 			}
 			await releaseHolds(db, leadId, transaction);
 			await lead.update(
@@ -156,10 +214,10 @@ export function actOnLead(
 			);
 		} else {
 			if (lead.status !== "new" && lead.status !== "waiting") {
-				return "Nothing is held";
+				return "nothing_held";
 			}
 			const [released] = await releaseHolds(db, leadId, transaction);
-			if (released === 0) return "Nothing is held";
+			if (released === 0) return "nothing_held";
 		}
 		return { warnings };
 	});
@@ -171,12 +229,12 @@ export function bookLead(
 	leadId: number,
 	{ amount, items, outOn, backOn, jobs }: Booking,
 ) {
-	const { sequelize, BookingSlot, Lead, LeadItem, Listing, ListingSize } = db;
+	const { sequelize, BookingSlot, Lead, LeadItem, Listing } = db;
 	return sequelize.transaction(async (transaction) => {
 		const lead = await lockLead(db, { id: leadId, lenderId }, transaction);
 		if (!lead) return null;
 		if (lead.status !== "new" && lead.status !== "accepted") {
-			return "This lead cannot be marked booked";
+			return "cannot_mark_booked";
 		}
 		const lender = await lockLender(db, lenderId, transaction);
 		const isShop = lender.kind === "shop";
@@ -186,36 +244,16 @@ export function bookLead(
 			include: { model: Listing, as: "listing" },
 			transaction,
 		});
-		const listings = await Listing.findAll({
-			where: { lenderId, id: items.map(({ listingId }) => listingId) },
-			include: { model: ListingSize, as: "sizes" },
-			transaction,
-		});
-		const chosen = new Map<
-			string,
-			{ listingId: number; listingSizeId: number | null; price: number | null }
-		>();
-		for (const item of items) {
-			const listing = listings.find(({ id }) => id === item.listingId);
-			if (!listing) return "Item not found";
-			const size = pickSize(listing, item.size);
-			if (size === undefined || (size === null && isPiece(listing))) {
-				return "Choose the size";
-			}
-			chosen.set(`${listing.id}/${size?.id}`, {
-				listingId: listing.id,
-				listingSizeId: size?.id ?? null,
-				price: listing.price,
-			});
-		}
-		const rows = items.length > 0 ? [...chosen.values()] : current;
+		const picked = await pickItems(db, lenderId, items, transaction);
+		if (typeof picked === "string") return picked;
+		const rows = items.length > 0 ? picked : current;
 		if (isShop) {
-			if (rows.length === 0) return "Choose the item";
+			if (rows.length === 0) return "choose_item";
 			const isUnsized = current.some(
 				({ listingSizeId, listing }) =>
 					listingSizeId === null && listing && isPiece(listing),
 			);
-			if (items.length === 0 && isUnsized) return "Choose the size";
+			if (items.length === 0 && isUnsized) return "choose_size";
 		}
 
 		let warnings: string[] = [];
@@ -225,32 +263,16 @@ export function bookLead(
 				outOn: outOn ?? lead.eventDate,
 				backOn: backOn ?? addDays(lead.eventDate, lead.days - 1),
 			};
-			if (dates.backOn < dates.outOn) {
-				return "The return date is before the pickup date";
-			}
-			if (dates.backOn >= addDays(dates.outOn, maxBookingDays)) {
-				return `A booking can be up to ${maxBookingDays} days`;
-			}
-			const sizes = await lockSizes(
-				db,
-				rows.flatMap(({ listingSizeId }) => listingSizeId ?? []),
-				transaction,
-			);
-			for (const size of sizes) {
-				const free = await isFree(db, size, dates.outOn, {
-					to: dates.backOn,
-					skip: skipOwn(lead),
-					transaction,
-				});
-				if (!free) return noPiece;
-			}
+			const skip = skipOwn(lead);
+			const problem = await checkRoom(db, rows, dates, skip, transaction);
+			if (problem) return problem;
 		} else if (jobs.length > 0) {
-			if (hasUnknownTeam(lender, jobs)) return "Choose one of your teams";
+			if (hasUnknownTeam(lender, jobs)) return "choose_team";
 			warnings = await saveJobs(db, lender, leadId, jobs, transaction);
 		} else if (
 			(await BookingSlot.count({ where: { leadId }, transaction })) === 0
 		) {
-			return "Add the job time and team";
+			return "job_required";
 		}
 
 		if (items.length > 0) {

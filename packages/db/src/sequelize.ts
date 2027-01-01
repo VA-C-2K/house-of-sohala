@@ -5,6 +5,7 @@ import { defineBookingRequest } from "./models/booking-request";
 import { defineBookingSlot } from "./models/booking-slot";
 import { defineDailyCount } from "./models/daily-count";
 import { defineFee } from "./models/fee";
+import { defineFeedback } from "./models/feedback";
 import { defineLead } from "./models/lead";
 import { defineLeadItem } from "./models/lead-item";
 import { defineLender } from "./models/lender";
@@ -34,6 +35,7 @@ export function createDb(url: string) {
 	const BookingSlot = defineBookingSlot(sequelize);
 	const DailyCount = defineDailyCount(sequelize);
 	const Fee = defineFee(sequelize);
+	const Feedback = defineFeedback(sequelize);
 	const Lead = defineLead(sequelize);
 	const LeadItem = defineLeadItem(sequelize);
 	const Lender = defineLender(sequelize);
@@ -45,6 +47,7 @@ export function createDb(url: string) {
 	const User = defineUser(sequelize);
 
 	LenderMember.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
+	LenderMember.belongsTo(User, { foreignKey: "userId", as: "user" });
 	Listing.hasMany(ListingSize, { foreignKey: "listingId", as: "sizes" });
 	Listing.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
 	LeadItem.belongsTo(Lead, { foreignKey: "leadId", as: "lead" });
@@ -53,6 +56,9 @@ export function createDb(url: string) {
 	Lead.hasMany(BookingSlot, { foreignKey: "leadId", as: "slots" });
 	Lead.hasMany(BookingRequest, { foreignKey: "leadId", as: "requests" });
 	Lead.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
+	Fee.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
+	Feedback.belongsTo(User, { foreignKey: "userId", as: "user" });
+	Feedback.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
 	LeadItem.belongsTo(Listing, { foreignKey: "listingId", as: "listing" });
 	LeadItem.belongsTo(ListingSize, { foreignKey: "listingSizeId", as: "size" });
 
@@ -63,6 +69,7 @@ export function createDb(url: string) {
 		BookingSlot,
 		DailyCount,
 		Fee,
+		Feedback,
 		Lead,
 		LeadItem,
 		Lender,

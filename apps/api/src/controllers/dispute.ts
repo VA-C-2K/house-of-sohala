@@ -1,5 +1,6 @@
 import { type Lead, Op } from "@sohala/db";
 import {
+	apiError,
 	type CancelCase,
 	cancelDecisionSchema,
 	type DisputeCase,
@@ -8,6 +9,7 @@ import {
 } from "@sohala/shared";
 import type { Context } from "hono";
 import { findLeads, sideOf, toLenderLead, toReview } from "../services/lead";
+import { notifyLead } from "../services/notify";
 import { decideCancel } from "../services/request";
 import { disputed } from "../services/review";
 import type { AppEnv } from "../types";
@@ -53,7 +55,7 @@ export async function getProof(c: Context<AppEnv>) {
 	const proof = request?.proofKey
 		? await c.env.PHOTOS.get(request.proofKey)
 		: null;
-	if (!proof) return c.json({ message: "No proof" }, 404);
+	if (!proof) return c.json(apiError("no_proof"), 404);
 	return c.body(proof.body, 200, {
 		"Content-Type": proof.httpMetadata?.contentType ?? "image/webp",
 		"Cache-Control": "no-store",
@@ -63,13 +65,24 @@ export async function getProof(c: Context<AppEnv>) {
 
 export async function decideCancellation(c: Context<AppEnv>) {
 	const { db, user } = c.var;
+	let isApproved = false;
 	return change(
 		c,
 		"requestId",
 		cancelDecisionSchema,
 		await readJson(c),
-		(id, data) => decideCancel(db, user.id, id, data),
-		async () => c.body(null, 204),
+		(id, data) => {
+			isApproved = data.approve;
+			return decideCancel(db, user.id, id, data);
+		},
+		async ({ leadId }) => {
+			const [type, text] = isApproved
+				? ["cancel_approved", "The booking is cancelled"]
+				: ["cancel_declined", "Cancel was refused, the booking stands"];
+			await notifyLead(db, leadId, "lender", type, text);
+			await notifyLead(db, leadId, "customer", type, text);
+			return c.body(null, 204);
+		},
 	);
 }
 

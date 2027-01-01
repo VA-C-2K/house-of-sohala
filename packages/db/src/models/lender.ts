@@ -34,6 +34,7 @@ export interface Lender
 	status: CreationOptional<LenderStatus>;
 	approvedAt: Date | null;
 	approvedBy: string | null;
+	rejectReason: string | null;
 	plan: CreationOptional<LenderPlan>;
 	nextPlan: LenderPlan | null;
 	planStartsOn: string | null;
@@ -62,6 +63,7 @@ export function defineLender(sequelize: Sequelize) {
 			status: { type: DataTypes.ENUM(...lenderStatuses) },
 			approvedAt: { type: DataTypes.DATE },
 			approvedBy: { type: DataTypes.UUID },
+			rejectReason: { type: DataTypes.TEXT },
 			plan: { type: DataTypes.ENUM(...lenderPlans) },
 			nextPlan: { type: DataTypes.ENUM(...lenderPlans) },
 			planStartsOn: { type: DataTypes.DATEONLY },

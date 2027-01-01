@@ -9,6 +9,7 @@ import {
 	type Sequelize,
 } from "sequelize";
 import type { Lender } from "./lender";
+import type { User } from "./user";
 
 export interface LenderMember
 	extends Model<
@@ -25,6 +26,7 @@ export interface LenderMember
 	createdAt: CreationOptional<Date>;
 	updatedAt: CreationOptional<Date>;
 	lender?: NonAttribute<Lender>;
+	user?: NonAttribute<User>;
 }
 
 export function defineLenderMember(sequelize: Sequelize) {

@@ -4,8 +4,10 @@ import {
 	type InferAttributes,
 	type InferCreationAttributes,
 	type Model,
+	type NonAttribute,
 	type Sequelize,
 } from "sequelize";
+import type { Lender } from "./lender";
 
 export interface Fee
 	extends Model<InferAttributes<Fee>, InferCreationAttributes<Fee>> {
@@ -19,6 +21,7 @@ export interface Fee
 	isDemo: CreationOptional<boolean>;
 	createdAt: CreationOptional<Date>;
 	updatedAt: CreationOptional<Date>;
+	lender?: NonAttribute<Lender>;
 }
 
 export function defineFee(sequelize: Sequelize) {

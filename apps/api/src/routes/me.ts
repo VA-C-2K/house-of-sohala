@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { getMe, updateMe } from "../controllers/me";
+import { deleteMe, getMe, updateMe } from "../controllers/me";
 import {
 	createAlert,
 	getAlerts,
@@ -18,6 +18,7 @@ export const meRoutes = new Hono<AppEnv>();
 meRoutes.use(verifyToken, limitUser, withLiveDb, withUser);
 meRoutes.get("/", getMe);
 meRoutes.patch("/", updateMe);
+meRoutes.delete("/", deleteMe);
 meRoutes.get("/notifications", getNotifications);
 meRoutes.post("/notifications/read", readNotifications);
 meRoutes.get("/alerts", getAlerts);

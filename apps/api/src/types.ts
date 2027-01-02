@@ -9,6 +9,7 @@ export type AppEnv = {
 		HYPERDRIVE_CACHED: { connectionString: string };
 		HYPERDRIVE_LIVE: { connectionString: string };
 		SUPABASE_URL: string;
+		SUPABASE_SERVICE_ROLE_KEY?: string;
 		WRITE_LIMIT: RateLimit;
 		READ_LIMIT: RateLimit;
 		IP_READ_LIMIT: RateLimit;

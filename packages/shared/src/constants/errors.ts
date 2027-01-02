@@ -107,6 +107,12 @@ export const apiErrors = {
 	member_limit: "Staff login limit reached",
 	plan_no_staff: "Staff logins need the Full plan",
 	owner_stays: "An owner cannot be removed",
+	owns_business:
+		"You own a business. Ask us to close it, then delete your account",
+	staff_member:
+		"You are staff of a business. Ask the owner to remove you first",
+	has_active_booking: "Finish or cancel your bookings first",
+	admin_account: "An admin account cannot be deleted here",
 	not_booked_yet: "Add money notes after the booking is confirmed",
 	future_date: "The date cannot be in the future",
 	deposit_returned_too_much: "That is more than the deposit held",

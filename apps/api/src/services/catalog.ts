@@ -97,6 +97,7 @@ export async function toPublicListings(
 		occasions: listing.occasions as PublicListing["occasions"],
 		photos: listing.photos,
 		sizes: byListing.get(listing.id) ?? [],
+		isDemo: listing.isDemo,
 	}));
 }
 
@@ -140,5 +141,6 @@ export function toPublicLender(
 		profile: { ...profile, ...(showInstagram && { instagram }) },
 		categories: [...new Set(offers.map(({ category }) => category))],
 		people: [...new Set(people)],
+		isDemo: lender.isDemo,
 	};
 }

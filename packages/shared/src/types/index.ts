@@ -166,6 +166,11 @@ export type Business = {
 	createdAt: string;
 };
 
+export type BusinessDetails = Business & {
+	plan: LenderPlan;
+	locked: boolean;
+};
+
 export type BusinessListing = ListingInput & { id: number };
 
 export type PublicListing = Pick<
@@ -184,7 +189,7 @@ export type PublicListing = Pick<
 	| "included"
 	| "occasions"
 	| "photos"
-> & { lenderId: number; sizes: string[] };
+> & { lenderId: number; sizes: string[]; isDemo: boolean };
 
 export type PublicLender = Pick<
 	Business,
@@ -202,21 +207,27 @@ export type PublicLender = Pick<
 	profile: Omit<Business["profile"], "showInstagram">;
 	categories: VendorCategory[];
 	people: Person[];
+	isDemo: boolean;
 };
 
 export type PublicLenderPage = PublicLender & {
 	listings: PublicListing[];
 	reviews: PublicReview[];
 	feedback: PublicFeedback[];
+	rating: Rating;
 };
 
 export type PublicListingPage = PublicListing & {
 	feedback: PublicFeedback[];
+	rating: Rating;
 };
+
+export type Rating = { stars: number; count: number };
 
 export type PublicFeedback = {
 	id: number;
 	listingId: number | null;
+	itemName: string | null;
 	name: string;
 	rating: number;
 	comment: string | null;
@@ -289,6 +300,8 @@ export type LeadLine = {
 	holdUntil: string | null;
 	wentOutAt: string | null;
 	cameBackAt: string | null;
+	category: VendorCategory;
+	photo: string | null;
 };
 
 export type LeadView = {
@@ -314,6 +327,7 @@ export type LeadRequest = {
 	reason: string | null;
 	note: string | null;
 	newDate: string | null;
+	newTime: string | null;
 	replyBy: string | null;
 	customerConfirms: boolean | null;
 };
@@ -323,9 +337,18 @@ export type Review = { rating: number; comment: string | null };
 export type PublicReview = Review & { name: string; date: string };
 
 export type CustomerLead = LeadView & {
-	lender: { id: number; name: string; phone: string; whatsapp: string };
+	lender: {
+		id: number;
+		kind: LenderKind;
+		name: string;
+		phone: string;
+		whatsapp: string;
+	};
 	answer: boolean | null;
+	adminSays: boolean | null;
+	answersDiffer: boolean;
 	review: Review | null;
+	isReviewPublic: boolean;
 };
 
 export type LenderLead = LeadView & {
@@ -334,7 +357,10 @@ export type LenderLead = LeadView & {
 	outOn: string | null;
 	backOn: string | null;
 	jobs: Job[];
-	answer: boolean | null;
+	addedBy: string | null;
+	lenderSays: boolean | null;
+	customerSays: boolean | null;
+	adminSays: boolean | null;
 	review: Review | null;
 	cleaningMarked: boolean | null;
 	payments: Payment[];

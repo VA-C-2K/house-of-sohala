@@ -4,13 +4,14 @@ import {
 	cancelSchema,
 	cleaningSchema,
 	dateChangeReplySchema,
+	jobsSchema,
 	type LeadResult,
 	type LenderLead,
 	leadActionSchema,
 	leadChannels,
 } from "@sohala/shared";
 import type { Context } from "hono";
-import { actOnLead, bookLead } from "../services/booking";
+import { actOnLead, bookLead, editJobs } from "../services/booking";
 import { findLeads, toLenderLead } from "../services/lead";
 import { andTell, notifyLead } from "../services/notify";
 import { isLocked } from "../services/plan";
@@ -138,6 +139,18 @@ export async function cleaningDay(c: Context<AppEnv>) {
 		cleaningSchema,
 		await readJson(c),
 		(id, { mark }) => markCleaning(db, member.lenderId, id, mark),
+		replyLead(c),
+	);
+}
+
+export async function updateJobs(c: Context<AppEnv>) {
+	const { db, member } = c.var;
+	return change(
+		c,
+		"leadId",
+		jobsSchema,
+		await readJson(c),
+		(id, { jobs }) => editJobs(db, member.lenderId, id, jobs),
 		replyLead(c),
 	);
 }

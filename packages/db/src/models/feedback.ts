@@ -8,6 +8,7 @@ import {
 	type Sequelize,
 } from "sequelize";
 import type { Lender } from "./lender";
+import type { Listing } from "./listing";
 import type { User } from "./user";
 
 export interface Feedback
@@ -25,6 +26,7 @@ export interface Feedback
 	createdAt: CreationOptional<Date>;
 	user?: NonAttribute<User>;
 	lender?: NonAttribute<Lender>;
+	listing?: NonAttribute<Listing>;
 }
 
 export function defineFeedback(sequelize: Sequelize) {

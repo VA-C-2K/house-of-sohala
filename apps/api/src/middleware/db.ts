@@ -7,7 +7,9 @@ function withDb(binding: "HYPERDRIVE_CACHED" | "HYPERDRIVE_LIVE") {
 		const db = createDb(c.env[binding].connectionString);
 		c.set("db", db);
 		await next();
-		c.executionCtx.waitUntil(db.sequelize.close());
+		c.executionCtx.waitUntil(
+			Promise.all(db.pending).then(() => db.sequelize.close()),
+		);
 	});
 }
 

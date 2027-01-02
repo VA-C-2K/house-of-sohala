@@ -59,11 +59,15 @@ export function createDb(url: string) {
 	Fee.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
 	Feedback.belongsTo(User, { foreignKey: "userId", as: "user" });
 	Feedback.belongsTo(Lender, { foreignKey: "lenderId", as: "lender" });
+	Feedback.belongsTo(Listing, { foreignKey: "listingId", as: "listing" });
 	LeadItem.belongsTo(Listing, { foreignKey: "listingId", as: "listing" });
 	LeadItem.belongsTo(ListingSize, { foreignKey: "listingSizeId", as: "size" });
 
+	const pending: Promise<unknown>[] = [];
+
 	return {
 		sequelize,
+		pending,
 		BlockedDay,
 		BookingRequest,
 		BookingSlot,

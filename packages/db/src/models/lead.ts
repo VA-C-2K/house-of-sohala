@@ -54,6 +54,7 @@ export interface Lead
 	slots?: NonAttribute<BookingSlot[]>;
 	requests?: NonAttribute<BookingRequest[]>;
 	lender?: NonAttribute<Lender>;
+	names?: NonAttribute<Map<string, string>>;
 }
 
 export function defineLead(sequelize: Sequelize) {

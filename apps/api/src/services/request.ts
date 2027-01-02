@@ -60,7 +60,10 @@ async function hasRoom(
 		leadId: lead.id,
 	};
 	for (const size of sizes) {
-		const options = { to: backOn, skip, transaction };
+		const wanted = items.filter(
+			({ listingSizeId }) => listingSizeId === size.id,
+		).length;
+		const options = { to: backOn, wanted, skip, transaction };
 		if (!(await isFree(db, size, outOn, options))) return false;
 	}
 	return true;
@@ -71,6 +74,7 @@ export function askDateChange(
 	customerId: string,
 	id: number,
 	date: string,
+	time?: string,
 ) {
 	return db.sequelize.transaction(async (transaction) => {
 		const lead = await lockLead(db, { id, customerId }, transaction);
@@ -79,16 +83,21 @@ export function askDateChange(
 			return "date_change_unconfirmed";
 		}
 		if (lead.eventDate < indiaDay()) return "date_passed";
-		if (date === lead.eventDate) return "same_date";
 		if (await hasGoneOut(db, id, transaction)) return gone;
 
 		const lender = await lockLender(db, lead.lenderId, transaction);
-		if (lender.kind === "shop") {
+		const isShop = lender.kind === "shop";
+		const newTime = isShop ? undefined : time;
+		const oldTime = lead.eventTime?.slice(0, 5);
+		if (date === lead.eventDate && (!newTime || newTime === oldTime)) {
+			return "same_date";
+		}
+		if (isShop) {
 			if (!(await hasRoom(db, lead, date, transaction))) return noPiece;
 		} else {
-			const time = lead.eventTime?.slice(0, 5) ?? "00:00";
+			const at = newTime ?? oldTime ?? "00:00";
 			const options = { leadId: id, transaction };
-			if (await isArtistBusy(db, lender, date, time, options)) {
+			if (await isArtistBusy(db, lender, date, at, options)) {
 				return "artist_busy";
 			}
 		}
@@ -98,6 +107,7 @@ export function askDateChange(
 				type: "date_change",
 				askedBy: customerId,
 				newDate: date,
+				newTime: newTime ?? null,
 				replyBy: new Date(Date.now() + dateChangeReplyHours * 60 * 60 * 1000),
 			},
 			{ transaction },
@@ -138,21 +148,31 @@ export function answerDateChange(
 			} else {
 				const slots = await BookingSlot.findAll({
 					where: { leadId: id },
+					order: [["startsAt", "ASC"]],
 					transaction,
 				});
-				const jobs = slots.map(({ startsAt, endsAt, place, teamId }) => ({
-					date: addDays(indiaDay(startsAt), by),
-					start: indiaTime(startsAt),
-					end: indiaTime(endsAt),
-					place,
-					teamId,
-				}));
+				const newTime = request.newTime?.slice(0, 5);
+				const jobs = slots.map((slot, index) => {
+					const day = addDays(indiaDay(slot.startsAt), by);
+					const start =
+						index === 0 && newTime ? newTime : indiaTime(slot.startsAt);
+					const length = slot.endsAt.getTime() - slot.startsAt.getTime();
+					const end = Date.parse(`${day}T${start}:00+05:30`) + length;
+					return {
+						date: day,
+						start,
+						end: indiaTime(new Date(end)),
+						place: slot.place,
+						teamId: slot.teamId,
+					};
+				});
 				warnings = await saveJobs(db, lender, id, jobs, transaction);
 			}
 			await BlockedDay.destroy({ where: { leadId: id }, transaction });
 			await lead.update(
 				{
 					...(isShop && dates),
+					...(request.newTime && { eventTime: request.newTime }),
 					eventDate: date,
 					status: "booked",
 					cleaningMarked: null,
@@ -297,16 +317,20 @@ export function markCleaning(
 		const warnings: string[] = [];
 		if (mark) {
 			for (const size of sizes) {
-				const back = items.find(
+				const same = items.filter(
 					({ listingSizeId }) => listingSizeId === size.id,
-				)?.cameBackAt;
-				const next = addDays(back ? indiaDay(back) : backOn, 1);
+				);
+				const backs = same.map(({ cameBackAt }) =>
+					cameBackAt ? indiaDay(cameBackAt) : backOn,
+				);
+				const next = addDays(backs.sort().at(-1) as string, 1);
 				const skip = {
 					customerId: lead.customerId,
 					eventDate: next,
 					leadId: id,
 				};
-				const options = { to: next, skip, transaction };
+				const wanted = same.length;
+				const options = { to: next, wanted, skip, transaction };
 				if (!(await isFree(db, size, next, options))) {
 					warnings.push(`Another booking needs this piece on ${next}`);
 				}
@@ -315,6 +339,7 @@ export function markCleaning(
 						lenderId,
 						listingSizeId: size.id,
 						day: next,
+						pieces: same.length,
 						reason: "cleaning",
 						leadId: id,
 					},

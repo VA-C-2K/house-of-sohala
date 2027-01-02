@@ -204,9 +204,16 @@ export function moveItem(
 		if (back !== undefined) {
 			await item.update({ cameBackAt: back }, { transaction });
 			const due = lead.backOn as string;
+			const same = await LeadItem.findAll({
+				where: { leadId, listingSizeId },
+				transaction,
+			});
 			if (lead.cleaningMarked) {
+				const backs = same.map(({ cameBackAt }) =>
+					cameBackAt ? indiaDay(cameBackAt) : due,
+				);
 				await BlockedDay.update(
-					{ day: addDays(back ? indiaDay(back) : due, 1) },
+					{ day: addDays(backs.sort().at(-1) as string, 1) },
 					{
 						where: { leadId, listingSizeId, reason: "cleaning" },
 						transaction,
@@ -214,11 +221,13 @@ export function moveItem(
 				);
 			}
 			const today = indiaDay();
+			const wanted = same.filter(({ cameBackAt }) => !cameBackAt).length;
 			const isStillFree =
 				back !== null ||
 				(size !== undefined &&
 					(await isFree(db, size, today, {
 						to: [due, today].sort()[1] as string,
+						wanted,
 						skip: { customerId: null, eventDate: lead.eventDate, leadId },
 						transaction,
 					})));
@@ -251,10 +260,8 @@ export async function setClosedDay(
 	await BlockedDay.findOrCreate({ where, defaults: where });
 	const jobs = await BookingSlot.count({
 		where: {
-			startsAt: {
-				[Op.gte]: new Date(`${date}T00:00:00+05:30`),
-				[Op.lt]: new Date(`${addDays(date, 1)}T00:00:00+05:30`),
-			},
+			startsAt: { [Op.lt]: new Date(`${addDays(date, 1)}T00:00:00+05:30`) },
+			endsAt: { [Op.gt]: new Date(`${date}T00:00:00+05:30`) },
 		},
 		include: {
 			model: Lead,

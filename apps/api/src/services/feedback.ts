@@ -8,6 +8,7 @@ import type { z } from "zod";
 import type { AppEnv } from "../types";
 import { indiaDay } from "./availability";
 import { findShownLender, findShownListings } from "./catalog";
+import { publicReview } from "./review";
 
 type Photo = { bytes: ArrayBuffer; contentType: string };
 type Photos = AppEnv["Bindings"]["PHOTOS"];
@@ -23,6 +24,7 @@ async function withBooked(
 					lenderId: rows.map(({ lenderId }) => lenderId),
 					customerId: rows.map(({ userId }) => userId),
 					bookedAt: { [Op.ne]: null },
+					adminSays: { [Op.not]: false },
 					status: { [Op.ne]: "cancelled" },
 					eventDate: { [Op.lt]: indiaDay() },
 				},
@@ -42,6 +44,7 @@ const toPublicFeedback = (
 ): PublicFeedback => ({
 	id: row.id,
 	listingId: row.listingId,
+	itemName: row.listing?.name ?? null,
 	name: row.user?.name.split(" ")[0] ?? "",
 	rating: row.rating,
 	comment: row.comment,
@@ -50,13 +53,63 @@ const toPublicFeedback = (
 	date: row.createdAt.toISOString(),
 });
 
+const shownWith = ({ User, Listing }: Db) => [
+	{ model: User, as: "user", attributes: ["name"] },
+	{
+		model: Listing,
+		as: "listing",
+		attributes: ["name"],
+		where: { status: "live", isPrivate: false },
+		required: false,
+	},
+];
+
+export async function findRating(
+	db: Db,
+	where: { lenderId: number } | { listingId: number },
+) {
+	const rows = await db.Feedback.findAll({
+		attributes: ["lenderId", "userId", "rating", "createdAt"],
+		where: { ...where, hiddenAt: null },
+		raw: true,
+	});
+	const stars = (await withBooked(db, rows))
+		.filter(({ booked }) => booked)
+		.map(({ userId, rating, createdAt }) => ({
+			by: userId,
+			rating,
+			at: createdAt,
+		}));
+	if ("lenderId" in where) {
+		const leads = await db.Lead.findAll({
+			attributes: ["customerId", "rating", "reviewedAt"],
+			where: { ...where, ...publicReview },
+			raw: true,
+		});
+		for (const { customerId, rating, reviewedAt } of leads) {
+			stars.push({
+				by: customerId as string,
+				rating: rating as number,
+				at: reviewedAt as Date,
+			});
+		}
+	}
+	stars.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+	const newest = [
+		...new Map(stars.map(({ by, rating }) => [by, rating])).values(),
+	];
+	const count = newest.length;
+	const sum = newest.reduce((total, rating) => total + rating, 0);
+	return { stars: count ? Math.round((sum / count) * 10) / 10 : 0, count };
+}
+
 export async function findFeedback(
 	db: Db,
 	where: { lenderId: number } | { listingId: number },
 ) {
 	const rows = await db.Feedback.findAll({
 		where: { ...where, hiddenAt: null },
-		include: { model: db.User, as: "user", attributes: ["name"] },
+		include: shownWith(db),
 		order: [["createdAt", "DESC"]],
 		limit: 50,
 	});
@@ -67,7 +120,7 @@ export async function findReported(db: Db) {
 	const rows = await db.Feedback.findAll({
 		where: { hiddenAt: null, reportedBy: { [Op.ne]: [] } },
 		include: [
-			{ model: db.User, as: "user", attributes: ["name"] },
+			...shownWith(db),
 			{ model: db.Lender, as: "lender", attributes: ["id", "name"] },
 		],
 		order: [["createdAt", "ASC"]],
@@ -156,7 +209,7 @@ export async function saveFeedback(
 
 	await removePhotos(bucket, saved.replaced);
 	const row = await db.Feedback.findByPk(saved.id, {
-		include: { model: db.User, as: "user", attributes: ["name"] },
+		include: shownWith(db),
 		rejectOnEmpty: true,
 	});
 	const [found] = (await withBooked(db, [row])).map(toPublicFeedback);

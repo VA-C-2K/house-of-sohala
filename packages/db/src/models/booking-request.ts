@@ -20,6 +20,7 @@ export interface BookingRequest
 	note: string | null;
 	proofKey: string | null;
 	newDate: string | null;
+	newTime: string | null;
 	replyBy: Date | null;
 	customerConfirms: boolean | null;
 	status: CreationOptional<"pending" | "approved" | "declined" | "expired">;
@@ -43,6 +44,7 @@ export function defineBookingRequest(sequelize: Sequelize) {
 			note: { type: DataTypes.TEXT },
 			proofKey: { type: DataTypes.TEXT },
 			newDate: { type: DataTypes.DATEONLY },
+			newTime: { type: DataTypes.TIME },
 			replyBy: { type: DataTypes.DATE },
 			customerConfirms: { type: DataTypes.BOOLEAN },
 			status: {

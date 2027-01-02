@@ -9,7 +9,7 @@ export async function notifyUsers(db: Db, userIds: string[], note: Note) {
 		await db.Notification.bulkCreate(
 			userIds.map((userId) => ({ ...note, userId, readAt: null })),
 		);
-		await sendPush(db, userIds, note);
+		db.pending.push(sendPush(db, userIds, note).catch(console.error));
 	} catch (error) {
 		console.error(error);
 	}

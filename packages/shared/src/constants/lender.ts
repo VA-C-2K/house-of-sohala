@@ -22,6 +22,7 @@ export const lenderStatuses = ["pending", "approved", "rejected"] as const;
 export const accountLimits = {
 	businesses: 5,
 	pendingPhotos: 50,
+	dailyPhotos: 100,
 	members: 10,
 } as const;
 

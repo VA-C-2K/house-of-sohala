@@ -164,10 +164,10 @@ export async function changeDate(c: Context<AppEnv>) {
 		"leadId",
 		dateChangeSchema,
 		await readJson(c),
-		async (id, { date }) =>
+		async (id, { date, time }) =>
 			date < indiaDay()
 				? ("past_date" as const)
-				: andTell(await askDateChange(db, user.id, id, date), () =>
+				: andTell(await askDateChange(db, user.id, id, date, time), () =>
 						notifyLead(db, id, "lender", "date_change_asked", "New date asked"),
 					),
 		replyLead(c),

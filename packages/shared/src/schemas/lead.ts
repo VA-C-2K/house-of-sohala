@@ -34,23 +34,25 @@ export const enquirySchema = z.object({
 	items: z.array(item).min(1).max(maxCartItems),
 });
 
-const jobs = z
+const jobList = z
 	.array(
 		z
 			.object({
 				date: z.iso.date(),
 				start: time,
 				end: time,
-				place: z.string().trim().min(1).max(200),
+				place: z.string().trim().max(200).default(""),
 				teamId: idSchema,
 			})
 			.refine(
-				({ start, end }) => end > start,
-				"A job must end after it starts",
+				({ start, end }) => end !== start,
+				"A job must start and end at different times",
 			),
 	)
-	.max(10)
-	.default([]);
+	.max(10);
+const jobs = jobList.default([]);
+
+export const jobsSchema = z.object({ jobs: jobList.min(1) });
 
 export const leadActionSchema = z.object({
 	action: z.enum(leadActions),
@@ -113,7 +115,10 @@ export const registerSchema = z.object({
 	to: z.iso.date().optional(),
 });
 
-export const dateChangeSchema = z.object({ date: z.iso.date() });
+export const dateChangeSchema = z.object({
+	date: z.iso.date(),
+	time: time.optional(),
+});
 
 export const dateChangeReplySchema = z.object({ accept: z.boolean() });
 

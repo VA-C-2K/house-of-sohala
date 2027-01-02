@@ -2,6 +2,8 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "api",
 	"main": "./src/app.ts",
+	"workers_dev": false,
+	"preview_urls": false,
 	"compatibility_date": "2025-10-08",
 	"compatibility_flags": ["nodejs_compat"],
 	"placement": {
@@ -31,6 +33,21 @@
 			"name": "ASK_LIMIT",
 			"namespace_id": "1002",
 			"simple": { "limit": 5, "period": 60 }
+		},
+		{
+			"name": "READ_LIMIT",
+			"namespace_id": "1003",
+			"simple": { "limit": 1500, "period": 60 }
+		},
+		{
+			"name": "IP_READ_LIMIT",
+			"namespace_id": "1004",
+			"simple": { "limit": 5000, "period": 60 }
+		},
+		{
+			"name": "IP_WRITE_LIMIT",
+			"namespace_id": "1005",
+			"simple": { "limit": 200, "period": 60 }
 		}
 	],
 	"hyperdrive": [

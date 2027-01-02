@@ -1,3 +1,4 @@
+import { Op } from "@sohala/db";
 import {
 	apiError,
 	feePaidSchema,
@@ -29,22 +30,27 @@ export async function updatePlan(c: Context<AppEnv>) {
 
 export async function getFees(c: Context<AppEnv>) {
 	const { Fee, Lender } = c.var.db;
+	const since = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
 	const fees = await Fee.findAll({
-		where: { paidAt: null },
+		where: { [Op.or]: [{ paidAt: null }, { paidAt: { [Op.gte]: since } }] },
 		include: {
 			model: Lender,
 			as: "lender",
 			attributes: ["id", "name", "phone"],
 		},
-		order: [["dueOn", "ASC"]],
+		order: [
+			["paidAt", "DESC"],
+			["dueOn", "ASC"],
+		],
 		limit: 500,
 	});
 	return c.json(
-		fees.map(({ id, month, amount, dueOn, lender }) => ({
+		fees.map(({ id, month, amount, dueOn, paidAt, lender }) => ({
 			id,
 			month,
 			amount,
 			dueOn,
+			paidAt: paidAt?.toISOString() ?? null,
 			lender: lender && {
 				id: lender.id,
 				name: lender.name,

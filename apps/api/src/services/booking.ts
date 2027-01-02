@@ -47,7 +47,9 @@ export async function saveJobs(
 		teamId,
 		place,
 		startsAt: new Date(`${date}T${start}:00+05:30`),
-		endsAt: new Date(`${date}T${end}:00+05:30`),
+		endsAt: new Date(
+			`${end > start ? date : addDays(date, 1)}T${end}:00+05:30`,
+		),
 	}));
 	for (const [index, { teamId, startsAt, endsAt }] of slots.entries()) {
 		const { date } = jobs[index] as Job;
@@ -96,10 +98,11 @@ export async function pickItems(
 		include: { model: ListingSize, as: "sizes" },
 		transaction,
 	});
-	const chosen = new Map<
-		string,
-		{ listingId: number; listingSizeId: number | null; price: number | null }
-	>();
+	const chosen: {
+		listingId: number;
+		listingSizeId: number | null;
+		price: number | null;
+	}[] = [];
 	for (const item of items) {
 		const listing = listings.find(({ id }) => id === item.listingId);
 		if (!listing) return "item_not_found";
@@ -107,13 +110,13 @@ export async function pickItems(
 		if (size === undefined || (size === null && isPiece(listing))) {
 			return "choose_size";
 		}
-		chosen.set(`${listing.id}/${size?.id}`, {
+		chosen.push({
 			listingId: listing.id,
 			listingSizeId: size?.id ?? null,
 			price: listing.price,
 		});
 	}
-	return [...chosen.values()];
+	return chosen;
 }
 
 export async function checkRoom(
@@ -133,8 +136,12 @@ export async function checkRoom(
 		transaction,
 	);
 	for (const size of sizes) {
+		const wanted = rows.filter(
+			({ listingSizeId }) => listingSizeId === size.id,
+		).length;
 		const free = await isFree(db, size, outOn, {
 			to: backOn,
+			wanted,
 			skip,
 			transaction,
 		});
@@ -328,5 +335,26 @@ export function bookLead(
 			{ where: { id: siblings.map(({ id }) => id) }, transaction },
 		);
 		return { warnings };
+	});
+}
+
+export function editJobs(
+	db: Db,
+	lenderId: number,
+	leadId: number,
+	jobs: Job[],
+) {
+	return db.sequelize.transaction(async (transaction) => {
+		const lead = await lockLead(db, { id: leadId, lenderId }, transaction);
+		if (!lead) return null;
+		if (lead.status !== "accepted" && lead.status !== "booked") {
+			return "jobs_locked";
+		}
+		const lender = await lockLender(db, lenderId, transaction);
+		if (lender.kind === "shop") return "artists_only";
+		if (hasUnknownTeam(lender, jobs)) return "choose_team";
+		return {
+			warnings: await saveJobs(db, lender, leadId, jobs, transaction),
+		};
 	});
 }

@@ -69,3 +69,11 @@ export async function hideFeedback(c: Context<AppEnv>) {
 	await row.update({ hiddenAt: new Date(), photos: [] });
 	return c.body(null, 204);
 }
+
+export async function dismissReports(c: Context<AppEnv>) {
+	const id = idSchema.safeParse(c.req.param("feedbackId"));
+	const row = id.success ? await c.var.db.Feedback.findByPk(id.data) : null;
+	if (!row) return c.json(apiError("feedback_not_found"), 404);
+	await row.update({ reportedBy: [] });
+	return c.body(null, 204);
+}

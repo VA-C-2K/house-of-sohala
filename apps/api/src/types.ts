@@ -1,16 +1,19 @@
 import type { Db, LenderMember, User } from "@sohala/db";
 
+type RateLimit = {
+	limit(options: { key: string }): Promise<{ success: boolean }>;
+};
+
 export type AppEnv = {
 	Bindings: {
 		HYPERDRIVE_CACHED: { connectionString: string };
 		HYPERDRIVE_LIVE: { connectionString: string };
 		SUPABASE_URL: string;
-		WRITE_LIMIT: {
-			limit(options: { key: string }): Promise<{ success: boolean }>;
-		};
-		ASK_LIMIT: {
-			limit(options: { key: string }): Promise<{ success: boolean }>;
-		};
+		WRITE_LIMIT: RateLimit;
+		READ_LIMIT: RateLimit;
+		IP_READ_LIMIT: RateLimit;
+		IP_WRITE_LIMIT: RateLimit;
+		ASK_LIMIT: RateLimit;
 		AI: {
 			run(model: string, input: object): Promise<{ response?: unknown }>;
 		};
@@ -29,8 +32,13 @@ export type AppEnv = {
 			delete(key: string): Promise<void>;
 			list(options: {
 				prefix: string;
-				limit: number;
-			}): Promise<{ objects: unknown[] }>;
+				limit?: number;
+				cursor?: string;
+			}): Promise<{
+				objects: { uploaded: Date }[];
+				truncated: boolean;
+				cursor?: string;
+			}>;
 		};
 	};
 	Variables: {

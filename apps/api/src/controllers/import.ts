@@ -10,7 +10,7 @@ import {
 } from "@sohala/shared";
 import type { Context } from "hono";
 import { z } from "zod";
-import { indiaDay } from "../services/availability";
+import { addDays, indiaDay } from "../services/availability";
 import { importRows } from "../services/import";
 import { findLeads, toLenderLead } from "../services/lead";
 import { saveListing } from "../services/listing";
@@ -75,7 +75,14 @@ export async function importBookings(c: Context<AppEnv>) {
 		booking: z.output<typeof shopBookingSchema>,
 		transaction: Transaction,
 	) => {
-		if (booking.date < indiaDay()) return "past_date";
+		const last =
+			booking.jobs
+				.map(({ date }) => date)
+				.sort()
+				.at(-1) ??
+			booking.backOn ??
+			addDays(booking.date, booking.days - 1);
+		if (last < indiaDay()) return "past_date";
 		const saved = await saveShopBooking(
 			db,
 			member.lenderId,
@@ -91,7 +98,8 @@ export async function importBookings(c: Context<AppEnv>) {
 
 export async function exportBookings(c: Context<AppEnv>) {
 	const { db, member } = c.var;
-	const before = Number(c.req.query("before")) || null;
+	const asked = Number(c.req.query("before"));
+	const before = Number.isSafeInteger(asked) && asked > 0 ? asked : null;
 	const found = await db.Lead.findAll({
 		attributes: ["id"],
 		where: {

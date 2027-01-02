@@ -8,7 +8,7 @@ import {
 	photoPathSchema,
 } from "@sohala/shared";
 import type { Context } from "hono";
-import { photoType } from "../services/photo";
+import { countLastDay, photoType } from "../services/photo";
 import type { AppEnv } from "../types";
 
 export async function uploadPhoto(c: Context<AppEnv>) {
@@ -36,6 +36,11 @@ export async function uploadPhoto(c: Context<AppEnv>) {
 		if (objects.length >= accountLimits.pendingPhotos) {
 			return c.json(apiError("photo_pending_limit"), 409);
 		}
+	} else if (
+		(await countLastDay(c.env.PHOTOS, `${lenderId}/`)) >=
+		accountLimits.dailyPhotos
+	) {
+		return c.json(apiError("photo_daily_limit"), 409);
 	}
 	const key = `${lenderId}/${crypto.randomUUID()}`;
 	await c.env.PHOTOS.put(key, bytes, { httpMetadata: { contentType } });

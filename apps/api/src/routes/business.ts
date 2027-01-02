@@ -15,6 +15,7 @@ import {
 	markBooked,
 	replyDateChange,
 	requestCancel,
+	updateJobs,
 	updateLead,
 } from "../controllers/lender-lead";
 import {
@@ -38,7 +39,7 @@ import {
 import { getResult } from "../controllers/result";
 import { verifyToken, withUser } from "../middleware/auth";
 import { withLiveDb } from "../middleware/db";
-import { limitWrites } from "../middleware/limits";
+import { limitUser } from "../middleware/limits";
 import { requirePaid } from "../middleware/paid";
 import { requireMember } from "../middleware/roles";
 import type { AppEnv } from "../types";
@@ -48,7 +49,7 @@ const ownerOnly = requireMember("owner");
 
 export const businessRoutes = new Hono<AppEnv>();
 
-businessRoutes.use(verifyToken, limitWrites, withLiveDb, withUser);
+businessRoutes.use(verifyToken, limitUser, withLiveDb, withUser);
 businessRoutes.post("/", registerBusiness);
 businessRoutes.get("/:lenderId", anyMember, getBusiness);
 businessRoutes.patch("/:lenderId", ownerOnly, updateBusiness);
@@ -74,6 +75,7 @@ businessRoutes.post("/:lenderId/photos", ownerOnly, requirePaid, uploadPhoto);
 businessRoutes.delete("/:lenderId/photos/:name", ownerOnly, removePhoto);
 businessRoutes.get("/:lenderId/leads", anyMember, getLenderLeads);
 businessRoutes.post("/:lenderId/leads/:leadId", anyMember, updateLead);
+businessRoutes.put("/:lenderId/leads/:leadId/jobs", anyMember, updateJobs);
 businessRoutes.post(
 	"/:lenderId/leads/:leadId/booking",
 	anyMember,

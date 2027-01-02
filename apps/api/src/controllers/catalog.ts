@@ -15,7 +15,7 @@ import {
 	toPublicLender,
 	toPublicListings,
 } from "../services/catalog";
-import { findFeedback } from "../services/feedback";
+import { findFeedback, findRating } from "../services/feedback";
 import { findReviews } from "../services/review";
 import type { AppEnv } from "../types";
 
@@ -45,6 +45,7 @@ export async function getLender(c: Context<AppEnv>) {
 		listings: await toPublicListings(c.var.db, listings),
 		reviews: await findReviews(c.var.db, lender.id),
 		feedback: await findFeedback(c.var.db, { lenderId: lender.id }),
+		rating: await findRating(c.var.db, { lenderId: lender.id }),
 	});
 }
 
@@ -63,5 +64,6 @@ export async function getPublicListing(c: Context<AppEnv>) {
 	return c.json<PublicListingPage>({
 		...listing,
 		feedback: await findFeedback(c.var.db, { listingId: listing.id }),
+		rating: await findRating(c.var.db, { listingId: listing.id }),
 	});
 }

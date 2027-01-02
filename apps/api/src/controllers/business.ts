@@ -1,12 +1,14 @@
 import {
 	apiError,
 	type Business,
+	type BusinessDetails,
 	lenderCreateSchema,
 	lenderUpdateSchema,
 } from "@sohala/shared";
 import type { Context } from "hono";
 import { z } from "zod";
 import { createLender, toBusiness } from "../services/lender";
+import { isLocked, planOn } from "../services/plan";
 import type { AppEnv } from "../types";
 
 export async function registerBusiness(c: Context<AppEnv>) {
@@ -34,10 +36,15 @@ export async function registerBusiness(c: Context<AppEnv>) {
 }
 
 export async function getBusiness(c: Context<AppEnv>) {
-	const lender = await c.var.db.Lender.findByPk(c.var.member.lenderId, {
+	const { db, member } = c.var;
+	const lender = await db.Lender.findByPk(member.lenderId, {
 		rejectOnEmpty: true,
 	});
-	return c.json<Business>(toBusiness(lender));
+	return c.json<BusinessDetails>({
+		...toBusiness(lender),
+		plan: planOn(lender),
+		locked: await isLocked(db, lender.id),
+	});
 }
 
 export async function updateBusiness(c: Context<AppEnv>) {
@@ -64,15 +71,15 @@ export async function updateBusiness(c: Context<AppEnv>) {
 			return c.json(apiError("keep_teams"), 400);
 		}
 	}
-	const moved =
-		values.address !== undefined && values.address !== lender.address;
-	const renamed = values.name !== undefined && values.name !== lender.name;
+	const isRechecked = (["name", "address", "phone", "whatsapp"] as const).some(
+		(key) => values[key] !== undefined && values[key] !== lender[key],
+	);
 
 	await lender.update({
 		...values,
 		...(teams && isArtist && { teams }),
 		...(profile && { profile: { ...lender.profile, ...profile } }),
-		...((moved || renamed || lender.status === "rejected") && {
+		...((isRechecked || lender.status === "rejected") && {
 			status: "pending",
 			rejectReason: null,
 		}),

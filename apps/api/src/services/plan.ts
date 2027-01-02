@@ -78,6 +78,7 @@ export async function billMonth(db: Db, today: string) {
 		where: {
 			approvedAt: { [Op.ne]: null },
 			status: { [Op.ne]: "rejected" },
+			isDemo: false,
 		},
 	});
 	const billed = await Fee.findAll({

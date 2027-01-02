@@ -20,6 +20,7 @@ import {
 	maxActiveHolds,
 	type Review,
 	tapChannels,
+	type VendorCategory,
 } from "@sohala/shared";
 import { addDays, indiaDay } from "./availability";
 import { isFree, tapHoldUntil } from "./hold";
@@ -335,7 +336,7 @@ export function cancelEnquiry(db: Db, customerId: string, id: number) {
 	});
 }
 
-export function findLeads(
+export async function findLeads(
 	db: Db,
 	where: {
 		id?: number | number[];
@@ -347,18 +348,27 @@ export function findLeads(
 ) {
 	const { Lead, LeadItem, Listing, ListingSize, BookingSlot, Lender } = db;
 	const { BookingRequest } = db;
-	return Lead.findAll({
+	const leads = await Lead.findAll({
 		where: { channel: [...appChannels], ...where },
 		include: [
 			{
 				model: LeadItem,
 				as: "items",
 				include: [
-					{ model: Listing, as: "listing", attributes: ["name"] },
+					{
+						model: Listing,
+						as: "listing",
+						attributes: ["name", "category", "photos"],
+					},
 					{ model: ListingSize, as: "size", attributes: ["size"] },
 				],
 			},
-			{ model: BookingSlot, as: "slots", separate: true },
+			{
+				model: BookingSlot,
+				as: "slots",
+				separate: true,
+				order: [["id", "ASC"]],
+			},
 			{
 				model: BookingRequest,
 				as: "requests",
@@ -368,12 +378,29 @@ export function findLeads(
 			{
 				model: Lender,
 				as: "lender",
-				attributes: ["id", "name", "phone", "whatsapp"],
+				attributes: ["id", "kind", "name", "phone", "whatsapp"],
 			},
 		],
-		order: [["id", "DESC"]],
+		order: [
+			["id", "DESC"],
+			[{ model: LeadItem, as: "items" }, "id", "ASC"],
+		],
 		limit,
 	});
+	const ids = leads.flatMap(({ addedBy, payments }) => [
+		...(addedBy ? [addedBy] : []),
+		...(payments ?? []).map((payment) => payment.addedBy),
+	]);
+	const users =
+		ids.length > 0
+			? await db.User.findAll({
+					attributes: ["id", "name"],
+					where: { id: [...new Set(ids)] },
+					raw: true,
+				})
+			: [];
+	const names = new Map(users.map(({ id, name }) => [id, name]));
+	return leads.map((lead) => Object.assign(lead, { names }));
 }
 
 export const isPublicReview = ({ adminSays, lenderSays, customerSays }: Lead) =>
@@ -384,6 +411,18 @@ export const toReview = ({ rating, reviewComment }: Lead): Review | null =>
 
 export const sideOf = (lead: Lead, askedBy: string) =>
 	askedBy === lead.customerId ? ("customer" as const) : ("lender" as const);
+
+function statusOf(lead: Lead, status: Lead["status"]) {
+	if (lead.adminSays !== null && status !== "cancelled") {
+		return lead.adminSays ? "completed" : "not_booked";
+	}
+	if (status !== "booked") return status;
+	const today = indiaDay();
+	const isDone = lead.slots?.length
+		? lead.slots.every(({ endsAt }) => indiaDay(endsAt) < today)
+		: !!lead.items?.length && lead.items.every((item) => item.cameBackAt);
+	return isDone ? "completed" : status;
+}
 
 function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 	const now = new Date();
@@ -402,7 +441,7 @@ function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 		id: lead.id,
 		ref: lead.ref,
 		channel: lead.channel,
-		status: isExpired ? "expired" : status,
+		status: isExpired ? "expired" : statusOf(lead, status),
 		date: lead.eventDate,
 		time: lead.eventTime?.slice(0, 5) ?? null,
 		days: lead.days,
@@ -422,6 +461,8 @@ function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 					: null,
 			wentOutAt: item.wentOutAt?.toISOString() ?? null,
 			cameBackAt: item.cameBackAt?.toISOString() ?? null,
+			category: item.listing?.category as VendorCategory,
+			photo: item.listing?.photos[0] ?? null,
 		})),
 		request: request
 			? {
@@ -431,6 +472,7 @@ function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 					reason: request.reason,
 					note: sideOf(lead, request.askedBy) === viewer ? request.note : null,
 					newDate: request.newDate,
+					newTime: request.newTime?.slice(0, 5) ?? null,
 					replyBy: request.replyBy?.toISOString() ?? null,
 					customerConfirms: request.customerConfirms,
 				}
@@ -439,12 +481,20 @@ function toLead(lead: Lead, viewer: "customer" | "lender"): LeadView {
 }
 
 export function toCustomerLead(lead: Lead): CustomerLead {
-	const { id, name, phone, whatsapp } = lead.lender as Lender;
+	const { id, kind, name, phone, whatsapp } = lead.lender as Lender;
+	const { adminSays, lenderSays, customerSays } = lead;
 	return {
 		...toLead(lead, "customer"),
-		lender: { id, name, phone, whatsapp },
-		answer: lead.customerSays,
+		lender: { id, kind, name, phone, whatsapp },
+		answer: customerSays,
+		adminSays,
+		answersDiffer:
+			adminSays === null &&
+			lenderSays !== null &&
+			customerSays !== null &&
+			lenderSays !== customerSays,
 		review: toReview(lead),
+		isReviewPublic: lead.rating !== null && isPublicReview(lead),
 	};
 }
 
@@ -468,10 +518,16 @@ export function balanceOf({
 export function toLenderLead(lead: Lead): LenderLead {
 	return {
 		...toLead(lead, "lender"),
-		answer: lead.lenderSays,
+		addedBy: lead.addedBy ? (lead.names?.get(lead.addedBy) ?? "") : null,
+		lenderSays: lead.lenderSays,
+		customerSays: lead.customerSays,
+		adminSays: lead.adminSays,
 		review: isPublicReview(lead) ? toReview(lead) : null,
 		cleaningMarked: lead.cleaningMarked,
-		payments: lead.payments ?? [],
+		payments: (lead.payments ?? []).map((payment) => ({
+			...payment,
+			addedBy: lead.names?.get(payment.addedBy) ?? "",
+		})),
 		balance: balanceOf(lead),
 		customerName: lead.customerName,
 		customerPhone: lead.customerPhone,

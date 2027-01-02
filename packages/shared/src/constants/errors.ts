@@ -21,6 +21,7 @@ export const apiErrors = {
 	photo_too_large: "Photo is too large",
 	photo_type: "Send a webp, jpeg or png photo",
 	photo_pending_limit: "Add more photos after approval",
+	photo_daily_limit: "Daily photo limit reached, try again tomorrow",
 	photo_in_use: "Remove the photo from the item or profile first",
 	photo_not_found: "Photo not found",
 
@@ -85,7 +86,8 @@ export const apiErrors = {
 	not_out_yet: "Mark it out first",
 	already_back: "Already marked back",
 	nothing_to_undo: "There is nothing to undo",
-	artists_only: "Only artists close days",
+	artists_only: "This is only for artists",
+	jobs_locked: "Jobs can be changed only on an accepted or booked enquiry",
 
 	fee_unpaid: "Pay the pending fee to make changes",
 	plan_change_wait: "The plan cannot be changed again yet",

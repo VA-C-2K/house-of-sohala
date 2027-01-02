@@ -16,6 +16,7 @@ export async function runJobs(env: AppEnv["Bindings"], cron: string) {
 			await alertFreed(db);
 		}
 	} finally {
+		await Promise.all(db.pending);
 		await db.sequelize.close();
 	}
 }

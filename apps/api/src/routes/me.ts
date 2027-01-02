@@ -10,12 +10,12 @@ import {
 import { addDevice, removeDevice } from "../controllers/push";
 import { verifyToken, withUser } from "../middleware/auth";
 import { withLiveDb } from "../middleware/db";
-import { limitWrites } from "../middleware/limits";
+import { limitUser } from "../middleware/limits";
 import type { AppEnv } from "../types";
 
 export const meRoutes = new Hono<AppEnv>();
 
-meRoutes.use(verifyToken, limitWrites, withLiveDb, withUser);
+meRoutes.use(verifyToken, limitUser, withLiveDb, withUser);
 meRoutes.get("/", getMe);
 meRoutes.patch("/", updateMe);
 meRoutes.get("/notifications", getNotifications);

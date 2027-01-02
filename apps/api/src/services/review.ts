@@ -19,6 +19,14 @@ export const disputed = {
 	],
 };
 
+export const publicReview = {
+	rating: { [Op.ne]: null },
+	[Op.or]: [
+		{ adminSays: true },
+		{ adminSays: null, lenderSays: true, customerSays: true },
+	],
+};
+
 export function answerBooked(
 	db: Db,
 	{ id: customerId, email }: User,
@@ -34,7 +42,12 @@ export function answerBooked(
 		if (addDays(lead.eventDate, lead.days - 1) >= indiaDay()) {
 			return "answer_after_event";
 		}
-		if (lead.customerSays !== null) return "already_answered";
+		const addsReview =
+			lead.customerSays === true &&
+			booked &&
+			lead.rating === null &&
+			rating !== undefined;
+		if (lead.customerSays !== null && !addsReview) return "already_answered";
 		if (rating !== undefined) {
 			const isMember = await db.LenderMember.count({
 				where: {
@@ -64,14 +77,7 @@ export async function findReviews(
 ): Promise<PublicReview[]> {
 	const leads = await Lead.findAll({
 		attributes: ["customerName", "rating", "reviewComment", "reviewedAt"],
-		where: {
-			lenderId,
-			rating: { [Op.ne]: null },
-			[Op.or]: [
-				{ adminSays: true },
-				{ adminSays: null, lenderSays: true, customerSays: true },
-			],
-		},
+		where: { lenderId, ...publicReview },
 		order: [["reviewedAt", "DESC"]],
 		limit: 50,
 		raw: true,

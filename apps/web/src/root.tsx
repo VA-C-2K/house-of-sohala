@@ -1,44 +1,70 @@
+import { useState } from "react";
 import {
 	isRouteErrorResponse,
+	Link,
 	Links,
 	Meta,
 	Outlet,
 	Scripts,
 	ScrollRestoration,
-	useParams,
+	useLocation,
+	useRouteLoaderData,
 } from "react-router";
-
 import type { Route } from "./+types/root";
-import { getLang } from "./i18n";
-import "./app.css";
+import { buttonVariants } from "./components/ui/button";
+import { langOf, localePath, t } from "./lib/i18n";
+import {
+	type Preferences,
+	PreferencesContext,
+	readPreferences,
+	rememberPreferences,
+} from "./lib/preferences";
+import "./styles/app.css";
 
-export const links: Route.LinksFunction = () => [
-	{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-	{
-		rel: "preconnect",
-		href: "https://fonts.gstatic.com",
-		crossOrigin: "anonymous",
-	},
-	{
-		rel: "stylesheet",
-		href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&display=swap",
-	},
-];
+export function loader({ request }: Route.LoaderArgs) {
+	return readPreferences(request.headers.get("Cookie") ?? "");
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
-	const params = useParams();
-	const lang = getLang(params.lang) ?? "en";
+	const lang = langOf(useLocation().pathname);
+	const saved = useRouteLoaderData<typeof loader>("root");
+	const [preferences, setPreferences] = useState(saved ?? readPreferences(""));
+
+	function change(changes: Partial<Preferences>) {
+		setPreferences({ ...preferences, ...changes });
+		rememberPreferences(changes);
+	}
+
+	const { theme } = preferences;
 	return (
-		<html lang={lang}>
+		<html lang={lang} data-theme={theme}>
 			<head>
 				<meta charSet="utf-8" />
-				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				<meta name="theme-color" content="#7B1E3A" />
+				<meta
+					name="viewport"
+					content="width=device-width, initial-scale=1, viewport-fit=cover"
+				/>
+				{theme === "auto" && (
+					<meta
+						name="theme-color"
+						media="(prefers-color-scheme: dark)"
+						content="#4a202b"
+					/>
+				)}
+				<meta
+					name="theme-color"
+					content={theme === "dark" ? "#4a202b" : "#7a122e"}
+				/>
+				<link rel="icon" href="/favicon.ico" sizes="48x48" />
+				<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+				<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 				<Meta />
 				<Links />
 			</head>
 			<body>
-				{children}
+				<PreferencesContext value={{ ...preferences, change }}>
+					{children}
+				</PreferencesContext>
 				<ScrollRestoration />
 				<Scripts />
 			</body>
@@ -51,30 +77,24 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-	let message = "Oops!";
-	let details = "An unexpected error occurred.";
-	let stack: string | undefined;
-
-	if (isRouteErrorResponse(error)) {
-		message = error.status === 404 ? "404" : "Error";
-		details =
-			error.status === 404
-				? "The requested page could not be found."
-				: error.statusText || details;
-	} else if (import.meta.env.DEV && error && error instanceof Error) {
-		details = error.message;
-		stack = error.stack;
-	}
+	const lang = langOf(useLocation().pathname);
+	const text = t(lang);
+	const missing = isRouteErrorResponse(error) && error.status === 404;
+	const message = missing ? text.notFound : text.somethingWrong;
 
 	return (
-		<main className="pt-16 p-4 container mx-auto">
-			<h1>{message}</h1>
-			<p>{details}</p>
-			{stack && (
-				<pre className="w-full p-4 overflow-x-auto">
-					<code>{stack}</code>
-				</pre>
-			)}
+		<main className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-24">
+			<title>{message}</title>
+			<h1 className="text-xl">{message}</h1>
+			<div className="flex justify-end">
+				<Link
+					to={localePath(lang, "/")}
+					reloadDocument
+					className={buttonVariants({ variant: "main" })}
+				>
+					{text.goHome}
+				</Link>
+			</div>
 		</main>
 	);
 }

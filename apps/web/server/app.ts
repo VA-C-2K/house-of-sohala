@@ -1,4 +1,5 @@
 import { createRequestHandler } from "react-router";
+import { type Auth, createAuth } from "../src/lib/auth.server";
 
 declare module "react-router" {
 	export interface AppLoadContext {
@@ -6,6 +7,8 @@ declare module "react-router" {
 			env: Env;
 			ctx: ExecutionContext;
 		};
+		auth: Auth | null;
+		visitor: string | null;
 	}
 }
 
@@ -15,9 +18,13 @@ const requestHandler = createRequestHandler(
 );
 
 export default {
-	fetch(request, env, ctx) {
-		return requestHandler(request, {
+	async fetch(request, env, ctx) {
+		const auth = env.SUPABASE_URL ? createAuth(request, env) : null;
+		const response = await requestHandler(request, {
 			cloudflare: { env, ctx },
+			auth,
+			visitor: request.headers.get("CF-Connecting-IP"),
 		});
+		return auth ? auth.addCookies(response) : response;
 	},
 } satisfies ExportedHandler<Env>;

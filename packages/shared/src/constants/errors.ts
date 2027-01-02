@@ -6,6 +6,7 @@ export const apiErrors = {
 	google_only: "Sign in with Google",
 	not_allowed: "Not allowed",
 	too_many_requests: "Too many requests, wait a minute",
+	ask_limit: "Reet can answer 5 questions a minute, try again shortly",
 	request_too_large: "Request is too large",
 	server_error: "Something went wrong",
 	invalid: "Check the details",

@@ -17,6 +17,7 @@ export async function expireEnquiries(db: Db) {
 			type: "enquiry_expired",
 			body: `No answer in 24 hours, so your enquiry expired: ${ref}, ${eventDate}`,
 			link: `lead/${ref}`,
+			values: { ref, date: eventDate },
 		});
 	}
 }
@@ -44,6 +45,7 @@ export async function alertFreed(db: Db) {
 			type: "piece_free",
 			body: `${listing.name} is free now for ${eventDate}`,
 			link: `listing/${listingId}`,
+			values: { name: listing.name, date: eventDate },
 		});
 	}
 }

@@ -108,6 +108,7 @@ export async function billMonth(db: Db, today: string) {
 			type: "fee_due",
 			body: `Your plan fee of ₹${fee.amount} is due on ${fee.dueOn}`,
 			link: "plan",
+			values: { amount: fee.amount, date: fee.dueOn },
 		};
 		await notifyLender(db, lender.id, note, ["owner"]);
 		made += 1;

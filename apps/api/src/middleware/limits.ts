@@ -56,6 +56,9 @@ export const limitVisitor = (binding: "ASK_LIMIT" | "WRITE_LIMIT") =>
 	createMiddleware<AppEnv>(async (c, next) => {
 		const key = `ip:${visitorIp(c) ?? ""}`;
 		const { success } = await c.env[binding].limit({ key });
-		if (!success) return c.json(apiError("too_many_requests"), 429);
+		if (!success) {
+			const code = binding === "ASK_LIMIT" ? "ask_limit" : "too_many_requests";
+			return c.json(apiError(code), 429);
+		}
 		await next();
 	});

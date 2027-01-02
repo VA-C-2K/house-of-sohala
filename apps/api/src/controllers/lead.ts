@@ -134,6 +134,7 @@ export async function createEnquiry(c: Context<AppEnv>) {
 			type: "enquiry_new",
 			body: `New enquiry, answer within 24 hours: ${ref}, ${data.date}`,
 			link: `lead/${ref}`,
+			values: { ref, date: data.date },
 		});
 	}
 	return c.json(result, result.sent.length > 0 ? 201 : 200);

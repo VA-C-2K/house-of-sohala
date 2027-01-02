@@ -59,6 +59,7 @@ export async function reviewApplicant(c: Context<AppEnv>) {
 			? `${lender.name} is approved`
 			: `${lender.name} was not approved: ${reason}`,
 		link: null,
+		values: { name: lender.name, reason: isApproved ? undefined : reason },
 	});
 	return c.json<Business>(toBusiness(lender));
 }

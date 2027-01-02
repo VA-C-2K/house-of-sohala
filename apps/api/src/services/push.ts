@@ -1,5 +1,6 @@
 import type { Db, PushSub } from "@sohala/db";
 import { generateRequestDetails } from "web-push";
+import type { Note } from "./notify";
 
 const maxSends = 20;
 const subject = "https://github.com/VA-C-2K/house-of-sohala";
@@ -28,13 +29,19 @@ type VapidKeys = { publicKey: string; privateKey: string };
 export async function sendPush(
 	{ User }: Db,
 	userIds: string[],
-	{ body, link }: { body: string; link: string | null },
+	{ type, body, link, values }: Note,
 ) {
 	const publicKey = process.env.VAPID_PUBLIC_KEY;
 	const privateKey = process.env.VAPID_PRIVATE_KEY;
 	if (!publicKey || !privateKey) return;
 	const users = await User.findAll({ where: { id: userIds } });
-	const payload = JSON.stringify({ title: "House of Sohala", body, link });
+	const payload = JSON.stringify({
+		title: "House of Sohala",
+		body,
+		link,
+		type,
+		values,
+	});
 	const devices = users.flatMap((user) =>
 		user.pushSubs.map((sub) => ({ user, sub })),
 	);

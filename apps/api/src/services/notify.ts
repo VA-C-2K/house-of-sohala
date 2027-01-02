@@ -2,12 +2,18 @@ import { type Db, Op } from "@sohala/db";
 import type { ErrorCode, MemberRole } from "@sohala/shared";
 import { sendPush } from "./push";
 
-type Note = { type: string; body: string; link: string | null };
+export type Note = {
+	type: string;
+	body: string;
+	link: string | null;
+	values: Record<string, string | number | undefined>;
+};
 
 export async function notifyUsers(db: Db, userIds: string[], note: Note) {
 	try {
+		const { values, ...row } = note;
 		await db.Notification.bulkCreate(
-			userIds.map((userId) => ({ ...note, userId, readAt: null })),
+			userIds.map((userId) => ({ ...row, userId, readAt: null })),
 		);
 		db.pending.push(sendPush(db, userIds, note).catch(console.error));
 	} catch (error) {
@@ -43,6 +49,7 @@ export async function notifyLead(
 		type,
 		body: `${text}: ${lead.ref}, ${lead.eventDate}`,
 		link: `lead/${lead.ref}`,
+		values: { ref: lead.ref, date: lead.eventDate },
 	};
 	if (to === "lender") await notifyLender(db, lead.lenderId, note);
 	else if (lead.customerId) await notifyUsers(db, [lead.customerId], note);

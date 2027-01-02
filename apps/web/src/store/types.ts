@@ -1,6 +1,5 @@
 import type {
 	Job,
-	Lang,
 	LenderPlan,
 	MemberRole,
 	Occasion,

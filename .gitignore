@@ -205,3 +205,5 @@ build/
 
 *.env
 dist/
+
+packages/db/dummy/

@@ -28,7 +28,8 @@ export function useNotices() {
 		icon: notice.icon,
 		title: say(notice.title, notice.values),
 		text: [
-			notice.text && say(notice.text, notice.values),
+			notice.text &&
+				(notice.raw ? notice.text : say(notice.text, notice.values)),
 			notice.date && longDate(notice.date, say),
 		]
 			.filter(Boolean)
@@ -61,7 +62,14 @@ export function Notices({ lang, trigger }: NoticesProps) {
 						change((saved) => {
 							if (!notice.read) saved.readNotices.push(notice.id);
 						});
-						if (notice.isRead === false) send({ type: "readNotices" });
+						const marking =
+							notice.isRead === false ? send({ type: "readNotices" }) : null;
+						if (notice.to.startsWith("/open/")) {
+							Promise.resolve(marking).finally(() =>
+								location.assign(`${notice.to}?lang=${lang}`),
+							);
+							return;
+						}
 						navigate(localePath(lang, notice.to));
 					}}
 					className="press flex w-full cursor-pointer items-start gap-4 rounded-lg px-4 py-2 text-start"

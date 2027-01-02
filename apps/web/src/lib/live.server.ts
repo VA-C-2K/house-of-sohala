@@ -53,6 +53,8 @@ import type {
 } from "~/store/types";
 import { callApi, getMe } from "./api.server";
 import { photoPath } from "./catalog";
+import { noticeTitles } from "./notice-titles";
+import { plainProblem } from "./plain-problem";
 
 const statusNames: Record<LeadStatus, BookingStatus> = {
 	new: "New",
@@ -129,25 +131,71 @@ type ApiNotification = {
 	createdAt: string;
 };
 
-function toNotice(item: ApiNotification, isShop: boolean) {
-	const [kind, target] = (item.link ?? "").split("/");
-	const made =
+const bookingTail = /:\s*([^,\s]+),\s*(\d{4}-\d{2}-\d{2})$/;
+
+type NoticeDetail = {
+	text: string;
+	values?: Record<string, string | number>;
+	date?: string;
+	raw?: boolean;
+};
+
+function noticeDetail(type: string, body: string): NoticeDetail {
+	if (type === "lender_approved") return { text: "" };
+	if (type === "lender_rejected") {
+		const reason = body.match(/was not approved:\s*(.+)$/s)?.[1];
+		return reason ? { text: reason, raw: true } : { text: body, raw: true };
+	}
+	if (type === "piece_free") {
+		const found = body.match(/^(.+) is free now for (\d{4}-\d{2}-\d{2})$/s);
+		return found
+			? { text: "{name}", values: { name: found[1] }, date: found[2] }
+			: { text: body, raw: true };
+	}
+	if (type === "fee_due") {
+		const found = body.match(
+			/fee of ₹\s*([\d,.]+) is due on (\d{4}-\d{2}-\d{2})/,
+		);
+		return found
+			? { text: "₹{amount}", values: { amount: found[1] }, date: found[2] }
+			: { text: body, raw: true };
+	}
+	const found = body.match(bookingTail);
+	return found
+		? { text: "{ref}", values: { ref: found[1] }, date: found[2] }
+		: { text: body, raw: true };
+}
+
+function noticeLink(type: string, link: string | null) {
+	const [kind, target] = (link ?? "").split("/");
+	if (kind === "lead") return { icon: "cal", to: `/open/${target}` };
+	if (kind === "listing") return { icon: "heart", to: `/outfits/${target}` };
+	if (kind === "plan") return { icon: "cal", to: "/lender/plan" };
+	if (type === "lender_approved" || type === "lender_rejected") {
+		return { icon: "bell", to: "/lender" };
+	}
+	return { icon: "bell", to: "/" };
+}
+
+function toNotice(item: ApiNotification) {
+	const known = noticeTitles[item.type];
+	const [kind] = (item.link ?? "").split("/");
+	const fallback =
 		kind === "lead"
-			? {
-					icon: "cal",
-					title: "Booking update",
-					to: isShop ? `/lender/bookings/${target}` : "/bookings",
-				}
+			? "Booking update"
 			: kind === "listing"
-				? { icon: "heart", title: "Outfit update", to: `/outfits/${target}` }
+				? "Outfit update"
 				: kind === "plan"
-					? { icon: "cal", title: "Plan update", to: "/lender/plan" }
-					: { icon: "bell", title: "New notification", to: "/" };
+					? "Plan update"
+					: "New notification";
 	return {
-		...made,
+		...noticeLink(item.type, item.link),
+		title: known ?? fallback,
 		id: `n${item.id}`,
-		text: item.body,
 		date: dateOf(Date.parse(item.createdAt)),
+		...(known
+			? noticeDetail(item.type, item.body)
+			: { text: item.body, raw: true }),
 		isRead: item.isRead,
 	};
 }
@@ -862,10 +910,7 @@ function toAccount(raw: Raw | null, now: number): AccountData {
 		phone: me?.phone ?? "",
 		bookings: raw?.myLeads.map((lead) => toBooking(lead, now)) ?? [],
 		alerts: [],
-		notices:
-			raw?.notifications?.map((item) =>
-				toNotice(item, !!me && (me.isAdmin || me.lenders.length > 0)),
-			) ?? [],
+		notices: raw?.notifications?.map(toNotice) ?? [],
 		stock: {},
 		artists: {},
 		feedback:
@@ -884,6 +929,37 @@ function toAccount(raw: Raw | null, now: number): AccountData {
 		lender: raw ? toLender(raw, now) : null,
 		admin: raw ? toAdmin(raw, now) : null,
 	};
+}
+
+export async function getLiveLeadTarget(
+	request: Request,
+	context: AppLoadContext,
+	ref: string,
+) {
+	const me = await getMe(context);
+	if (!me) return { to: "/sign-in" };
+	const mine = await read<CustomerLead[]>(context, "/leads").catch(() => []);
+	if (mine.some((lead) => lead.ref === ref)) return { to: "/bookings" };
+	const current = chosenLender(request, me);
+	const ids = [current, ...me.lenders.map(({ id }) => id)].filter(
+		(id, at, all) => id !== undefined && all.indexOf(id) === at,
+	);
+	for (const id of ids) {
+		const leads = await read<LenderLead[]>(
+			context,
+			`/business/${id}/leads`,
+		).catch(() => []);
+		if (leads.some((lead) => lead.ref === ref)) {
+			return {
+				to: `/lender?booking=${encodeURIComponent(ref)}`,
+				cookie:
+					id === current
+						? undefined
+						: `business=${id}; Path=/; Max-Age=${yearInSeconds}; SameSite=Lax; HttpOnly`,
+			};
+		}
+	}
+	return { to: me.lenders.length > 0 ? "/lender" : "/bookings" };
 }
 
 export async function getLiveExport(
@@ -1073,7 +1149,7 @@ async function sendRows(
 			throw new ApiRefused(data.message ?? "This did not save.");
 		for (const { row, message, code } of data.problems) {
 			problems.push(
-				`Row ${numbers[at + row] ?? at + row + 1}: ${message ?? code}`,
+				`Row ${numbers[at + row] ?? at + row + 1}: ${plainProblem(code, message ?? "")}`,
 			);
 		}
 	}

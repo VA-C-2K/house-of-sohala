@@ -126,6 +126,120 @@ const messages = {
 					"Ghagra choli and chaniya choli for women, kediyu and kurta for men, from shops near you.",
 			},
 		},
+		legal: {
+			privacyTitle: "Privacy policy",
+			termsTitle: "Terms of use",
+			updated: "Last updated 2 January 2027",
+			contact: "Questions or requests:",
+			more: "Read more",
+			privacy: [
+				{
+					heading: "Who we are",
+					text: [
+						"House of Sohala is a directory of wedding wear rental shops, feta artists and makeup artists, and a daily register for those shops. This page explains what we collect and why.",
+					],
+				},
+				{
+					heading: "What we collect",
+					text: [
+						"When you sign in with Google: your name and email address.",
+						"When you contact a shop or artist: your phone number, the dates, the items and the size you chose. That shop or artist can see them.",
+						"When you list a shop or service: the business name, area, address, phone and WhatsApp numbers, photos and prices.",
+						"What you add yourself: photos, likes, reviews and feedback, and the questions you type to Reet.",
+					],
+				},
+				{
+					heading: "How we use it",
+					text: [
+						"To show listings, send your enquiry to the shop or artist, run the booking register, and keep the site safe. We use your network address to limit repeated requests and to count page views.",
+					],
+				},
+				{
+					heading: "Who can see it",
+					text: [
+						"A shop or artist sees only what you send to them. Our admins check new shops and handle reports.",
+						"We use Cloudflare and Supabase to run the site, and Google for sign-in and for Reet. Questions you type to Reet may be processed by Google.",
+						"We do not sell your data.",
+					],
+				},
+				{
+					heading: "Cookies and notifications",
+					text: [
+						"We use cookies to keep you signed in and to remember your language, your chosen business and the register month. We do not use advertising cookies.",
+						"Notifications on your phone or browser are sent only if you turn them on. You can turn them off in your browser settings.",
+					],
+				},
+				{
+					heading: "Keeping and deleting",
+					text: [
+						"We keep your data while your account is in use. You can sign out, remove your likes, and ask us to correct or delete your data.",
+					],
+				},
+				{
+					heading: "Changes",
+					text: [
+						"If this policy changes, we will update this page and the date above.",
+					],
+				},
+			],
+			terms: [
+				{
+					heading: "About the service",
+					text: [
+						"House of Sohala helps you find wedding wear and artists, and lets shops and artists keep a booking register. We are not the shop or the artist. Any rental or service is an agreement between you and them.",
+					],
+				},
+				{
+					heading: "Payments and prices",
+					text: [
+						"We do not take payment for rentals or services. Prices, deposits and availability are set by each shop or artist and can change. Check with them before you rely on them.",
+					],
+				},
+				{
+					heading: "Your account",
+					text: [
+						"You sign in with Google. Keep your account safe and give true details.",
+					],
+				},
+				{
+					heading: "Shops and artists",
+					text: [
+						"You must be allowed to list what you add, and the photos must be yours or used with permission. Keep prices and stock correct.",
+						"A new or changed shop name, address, phone or WhatsApp number may be checked by an admin before your page shows again. We may hide or remove listings that are false, unsafe or break these terms.",
+					],
+				},
+				{
+					heading: "Plans and fees",
+					text: [
+						"A shop may pay a plan fee. The plan limits, fees and due dates are shown on the Plan page of your dashboard.",
+					],
+				},
+				{
+					heading: "Reviews, photos and feedback",
+					text: [
+						"What you post must be true and lawful. We may remove content that is abusive or misleading. You allow us to show the photos and reviews you post on the site.",
+					],
+				},
+				{
+					heading: "Ask Reet",
+					text: [
+						"Reet is an automated helper. It can make mistakes. Check details with the shop before you book.",
+					],
+				},
+				{
+					heading: "Our responsibility",
+					text: [
+						"We try to keep the site working, but we cannot promise it will always be available or free of errors. We are not responsible for a shop’s or artist’s items, service, dates, refunds or deposits.",
+					],
+				},
+				{
+					heading: "Changes and law",
+					text: [
+						"We may change these terms and will update this page when we do. These terms follow the laws of India.",
+					],
+				},
+			],
+		},
 		pages: {
 			clothes: {
 				title: "Wedding clothes on rent: lehenga, sherwani",
@@ -268,6 +382,118 @@ const messages = {
 					"महिलांसाठी घागरा चोली आणि चनिया चोली, पुरुषांसाठी केडियू आणि कुर्ता. तुमच्या जवळच्या दुकानांतून.",
 			},
 		},
+		legal: {
+			privacyTitle: "गोपनीयता धोरण",
+			termsTitle: "वापराच्या अटी",
+			updated: "शेवटचे अद्यतन 2 जानेवारी 2027",
+			contact: "प्रश्न किंवा विनंत्यांसाठी:",
+			more: "अधिक वाचा",
+			privacy: [
+				{
+					heading: "आम्ही कोण आहोत",
+					text: [
+						"हाऊस ऑफ सोहाला ही लग्नाचे कपडे भाड्याने देणारी दुकाने, फेटा कलाकार आणि मेकअप आर्टिस्ट यांची यादी आहे, तसेच या दुकानांसाठी रोजची नोंदवही आहे. आम्ही काय गोळा करतो आणि का, ते या पानावर सांगितले आहे.",
+					],
+				},
+				{
+					heading: "आम्ही काय गोळा करतो",
+					text: [
+						"Google ने साइन इन केल्यावर: तुमचे नाव आणि ईमेल पत्ता.",
+						"दुकान किंवा कलाकाराशी संपर्क साधल्यावर: तुमचा फोन नंबर, तारखा, वस्तू आणि तुम्ही निवडलेला साइज. ते दुकान किंवा कलाकार हे पाहू शकतात.",
+						"दुकान किंवा सेवा नोंदवल्यावर: व्यवसायाचे नाव, परिसर, पत्ता, फोन आणि WhatsApp नंबर, फोटो आणि किमती.",
+						"तुम्ही स्वतः जोडलेले: फोटो, आवडी, रिव्ह्यू आणि अभिप्राय, आणि तुम्ही रीतला लिहिलेले प्रश्न.",
+					],
+				},
+				{
+					heading: "आम्ही त्याचा वापर कसा करतो",
+					text: [
+						"याद्या दाखवण्यासाठी, तुमची चौकशी दुकान किंवा कलाकाराला पाठवण्यासाठी, बुकिंग नोंदवही चालवण्यासाठी आणि साइट सुरक्षित ठेवण्यासाठी. वारंवार येणाऱ्या विनंत्या मर्यादित करण्यासाठी आणि पाहिलेली पाने मोजण्यासाठी आम्ही तुमचा नेटवर्क पत्ता वापरतो.",
+					],
+				},
+				{
+					heading: "कोण पाहू शकते",
+					text: [
+						"दुकान किंवा कलाकार फक्त तुम्ही त्यांना पाठवलेली माहिती पाहतात. आमचे अॅडमिन नवीन दुकाने तपासतात आणि तक्रारी हाताळतात.",
+						"साइट चालवण्यासाठी आम्ही Cloudflare आणि Supabase वापरतो, तर साइन इन आणि रीतसाठी Google वापरतो. तुम्ही रीतला लिहिलेले प्रश्न Google कडून प्रक्रिया केले जाऊ शकतात.",
+						"आम्ही तुमची माहिती विकत नाही.",
+					],
+				},
+				{
+					heading: "कुकीज आणि सूचना",
+					text: [
+						"तुम्हाला साइन इन ठेवण्यासाठी आणि तुमची भाषा, निवडलेला व्यवसाय आणि नोंदवहीचा महिना लक्षात ठेवण्यासाठी आम्ही कुकीज वापरतो. जाहिरातींसाठीच्या कुकीज आम्ही वापरत नाही.",
+						"फोन किंवा ब्राउझरवरील सूचना तुम्ही चालू केल्या तरच पाठवल्या जातात. त्या ब्राउझरच्या सेटिंगमध्ये बंद करता येतात.",
+					],
+				},
+				{
+					heading: "माहिती ठेवणे आणि हटवणे",
+					text: [
+						"तुमचे खाते वापरात असेपर्यंत आम्ही तुमची माहिती ठेवतो. तुम्ही साइन आउट करू शकता, तुमच्या आवडी काढू शकता आणि तुमची माहिती दुरुस्त किंवा हटवण्यास सांगू शकता.",
+					],
+				},
+				{
+					heading: "बदल",
+					text: ["हे धोरण बदलल्यास आम्ही हे पान आणि वरील तारीख अद्ययावत करू."],
+				},
+			],
+			terms: [
+				{
+					heading: "सेवेबद्दल",
+					text: [
+						"हाऊस ऑफ सोहाला तुम्हाला लग्नाचे कपडे आणि कलाकार शोधण्यास मदत करते आणि दुकाने व कलाकारांना बुकिंग नोंदवही ठेवू देते. आम्ही दुकान किंवा कलाकार नाही. भाडे किंवा सेवा हा तुमच्या आणि त्यांच्यातील करार आहे.",
+					],
+				},
+				{
+					heading: "पैसे आणि किमती",
+					text: [
+						"आम्ही भाड्याचे किंवा सेवेचे पैसे घेत नाही. किमती, अनामत रक्कम आणि उपलब्धता प्रत्येक दुकान किंवा कलाकार ठरवतो आणि त्या बदलू शकतात. त्यावर अवलंबून राहण्यापूर्वी त्यांच्याकडे खात्री करा.",
+					],
+				},
+				{
+					heading: "तुमचे खाते",
+					text: [
+						"तुम्ही Google ने साइन इन करता. तुमचे खाते सुरक्षित ठेवा आणि खरी माहिती द्या.",
+					],
+				},
+				{
+					heading: "दुकाने आणि कलाकार",
+					text: [
+						"तुम्ही जे जोडता ते नोंदवण्याची तुम्हाला परवानगी असली पाहिजे आणि फोटो तुमचे किंवा परवानगीने वापरलेले असले पाहिजेत. किमती आणि साठा बरोबर ठेवा.",
+						"नवीन किंवा बदललेले दुकानाचे नाव, पत्ता, फोन किंवा WhatsApp नंबर यांमुळे तुमचे पान पुन्हा दिसण्यापूर्वी अॅडमिन ते तपासू शकतो. खोट्या, असुरक्षित किंवा या अटी मोडणाऱ्या याद्या आम्ही लपवू किंवा काढू शकतो.",
+					],
+				},
+				{
+					heading: "प्लॅन आणि शुल्क",
+					text: [
+						"दुकान प्लॅन शुल्क भरू शकते. प्लॅनच्या मर्यादा, शुल्क आणि देय तारखा तुमच्या डॅशबोर्डवरील प्लॅन पानावर दिसतात.",
+					],
+				},
+				{
+					heading: "रिव्ह्यू, फोटो आणि अभिप्राय",
+					text: [
+						"तुम्ही लिहिलेले खरे आणि कायदेशीर असले पाहिजे. शिवीगाळ करणारा किंवा दिशाभूल करणारा मजकूर आम्ही काढू शकतो. तुम्ही टाकलेले फोटो आणि रिव्ह्यू साइटवर दाखवण्याची तुम्ही आम्हाला परवानगी देता.",
+					],
+				},
+				{
+					heading: "रीतला विचारा",
+					text: [
+						"रीत ही स्वयंचलित मदतनीस आहे. तिच्याकडून चुका होऊ शकतात. बुकिंग करण्यापूर्वी दुकानाकडे तपशील तपासा.",
+					],
+				},
+				{
+					heading: "आमची जबाबदारी",
+					text: [
+						"साइट चालू ठेवण्याचा आम्ही प्रयत्न करतो, पण ती नेहमी उपलब्ध किंवा चुकांशिवाय असेल याची हमी देऊ शकत नाही. दुकान किंवा कलाकाराच्या वस्तू, सेवा, तारखा, परतावे किंवा अनामत रकमेला आम्ही जबाबदार नाही.",
+					],
+				},
+				{
+					heading: "बदल आणि कायदा",
+					text: [
+						"आम्ही या अटी बदलू शकतो आणि तसे केल्यास हे पान अद्ययावत करू. या अटी भारताच्या कायद्यांनुसार आहेत.",
+					],
+				},
+			],
+		},
 		pages: {
 			clothes: {
 				title: "लग्नाचे कपडे भाड्याने: लेहेंगा, शेरवानी",
@@ -405,6 +631,118 @@ const messages = {
 				description:
 					"महिलाओं के लिए घाघरा चोली और चनिया चोली, पुरुषों के लिए केडियू और कुर्ता। आपके पास की दुकानों से।",
 			},
+		},
+		legal: {
+			privacyTitle: "गोपनीयता नीति",
+			termsTitle: "उपयोग की शर्तें",
+			updated: "आख़िरी अपडेट 2 जनवरी 2027",
+			contact: "सवाल या अनुरोध के लिए:",
+			more: "और पढ़ें",
+			privacy: [
+				{
+					heading: "हम कौन हैं",
+					text: [
+						"हाउस ऑफ़ सोहाला शादी के कपड़े किराए पर देने वाली दुकानों, साफा कलाकारों और मेकअप आर्टिस्ट की सूची है, और इन दुकानों के लिए रोज़ का रजिस्टर भी है। हम क्या जमा करते हैं और क्यों, यह इस पेज पर बताया गया है।",
+					],
+				},
+				{
+					heading: "हम क्या जमा करते हैं",
+					text: [
+						"Google से साइन इन करने पर: आपका नाम और ईमेल पता।",
+						"किसी दुकान या कलाकार से संपर्क करने पर: आपका फ़ोन नंबर, तारीख़ें, चीज़ें और आपका चुना हुआ साइज़। वह दुकान या कलाकार इन्हें देख सकता है।",
+						"दुकान या सेवा जोड़ने पर: कारोबार का नाम, इलाका, पता, फ़ोन और WhatsApp नंबर, फ़ोटो और कीमतें।",
+						"जो आप खुद जोड़ते हैं: फ़ोटो, पसंद, रिव्यू और फ़ीडबैक, और रीत से पूछे गए सवाल।",
+					],
+				},
+				{
+					heading: "हम इसका उपयोग कैसे करते हैं",
+					text: [
+						"सूचियाँ दिखाने, आपकी पूछताछ दुकान या कलाकार तक पहुँचाने, बुकिंग रजिस्टर चलाने और साइट को सुरक्षित रखने के लिए। बार-बार आने वाले अनुरोध सीमित करने और देखे गए पेज गिनने के लिए हम आपका नेटवर्क पता इस्तेमाल करते हैं।",
+					],
+				},
+				{
+					heading: "कौन देख सकता है",
+					text: [
+						"दुकान या कलाकार सिर्फ़ वही देखता है जो आप उसे भेजते हैं। हमारे एडमिन नई दुकानें जाँचते हैं और शिकायतें देखते हैं।",
+						"साइट चलाने के लिए हम Cloudflare और Supabase इस्तेमाल करते हैं, और साइन इन तथा रीत के लिए Google। रीत से पूछे गए सवाल Google द्वारा प्रोसेस किए जा सकते हैं।",
+						"हम आपका डेटा बेचते नहीं हैं।",
+					],
+				},
+				{
+					heading: "कुकीज़ और सूचनाएँ",
+					text: [
+						"आपको साइन इन रखने और आपकी भाषा, चुना हुआ कारोबार और रजिस्टर का महीना याद रखने के लिए हम कुकीज़ इस्तेमाल करते हैं। विज्ञापन वाली कुकीज़ हम इस्तेमाल नहीं करते।",
+						"फ़ोन या ब्राउज़र की सूचनाएँ तभी भेजी जाती हैं जब आप उन्हें चालू करें। आप उन्हें ब्राउज़र की सेटिंग में बंद कर सकते हैं।",
+					],
+				},
+				{
+					heading: "डेटा रखना और हटाना",
+					text: [
+						"जब तक आपका खाता उपयोग में है, हम आपका डेटा रखते हैं। आप साइन आउट कर सकते हैं, अपनी पसंद हटा सकते हैं, और अपना डेटा सुधारने या हटाने को कह सकते हैं।",
+					],
+				},
+				{
+					heading: "बदलाव",
+					text: ["अगर यह नीति बदलती है, तो हम यह पेज और ऊपर की तारीख़ अपडेट करेंगे।"],
+				},
+			],
+			terms: [
+				{
+					heading: "सेवा के बारे में",
+					text: [
+						"हाउस ऑफ़ सोहाला आपको शादी के कपड़े और कलाकार ढूंढने में मदद करता है, और दुकानों व कलाकारों को बुकिंग रजिस्टर रखने देता है। हम दुकान या कलाकार नहीं हैं। किराया या सेवा आपके और उनके बीच का समझौता है।",
+					],
+				},
+				{
+					heading: "भुगतान और कीमतें",
+					text: [
+						"हम किराए या सेवा का पैसा नहीं लेते। कीमतें, जमा राशि और उपलब्धता हर दुकान या कलाकार तय करता है और ये बदल सकती हैं। इन पर भरोसा करने से पहले उनसे पूछ लें।",
+					],
+				},
+				{
+					heading: "आपका खाता",
+					text: [
+						"आप Google से साइन इन करते हैं। अपना खाता सुरक्षित रखें और सही जानकारी दें।",
+					],
+				},
+				{
+					heading: "दुकानें और कलाकार",
+					text: [
+						"आप जो जोड़ते हैं उसे सूची में डालने का आपको अधिकार होना चाहिए, और फ़ोटो आपके अपने या अनुमति से इस्तेमाल किए हुए हों। कीमतें और स्टॉक सही रखें।",
+						"दुकान का नया या बदला हुआ नाम, पता, फ़ोन या WhatsApp नंबर आपके पेज के दोबारा दिखने से पहले एडमिन द्वारा जाँचा जा सकता है। झूठी, असुरक्षित या इन शर्तों को तोड़ने वाली सूचियाँ हम छिपा या हटा सकते हैं।",
+					],
+				},
+				{
+					heading: "प्लान और शुल्क",
+					text: [
+						"दुकान प्लान शुल्क दे सकती है। प्लान की सीमाएँ, शुल्क और देय तारीख़ें आपके डैशबोर्ड के प्लान पेज पर दिखती हैं।",
+					],
+				},
+				{
+					heading: "रिव्यू, फ़ोटो और फ़ीडबैक",
+					text: [
+						"आप जो लिखें वह सच और कानूनी होना चाहिए। गाली-गलौज या भ्रामक सामग्री हम हटा सकते हैं। आप जो फ़ोटो और रिव्यू डालते हैं, उन्हें साइट पर दिखाने की अनुमति आप हमें देते हैं।",
+					],
+				},
+				{
+					heading: "रीत से पूछें",
+					text: [
+						"रीत एक स्वचालित सहायक है। उससे गलतियाँ हो सकती हैं। बुकिंग से पहले दुकान से ब्योरा जाँच लें।",
+					],
+				},
+				{
+					heading: "हमारी ज़िम्मेदारी",
+					text: [
+						"हम साइट चालू रखने की कोशिश करते हैं, पर यह वादा नहीं कर सकते कि यह हमेशा उपलब्ध या गलतियों से मुक्त रहेगी। दुकान या कलाकार की चीज़ों, सेवा, तारीख़ों, रिफ़ंड या जमा राशि के लिए हम ज़िम्मेदार नहीं हैं।",
+					],
+				},
+				{
+					heading: "बदलाव और कानून",
+					text: [
+						"हम ये शर्तें बदल सकते हैं और ऐसा होने पर यह पेज अपडेट करेंगे। ये शर्तें भारत के कानूनों के अनुसार हैं।",
+					],
+				},
+			],
 		},
 		pages: {
 			clothes: {

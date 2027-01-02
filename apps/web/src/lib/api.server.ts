@@ -136,6 +136,18 @@ export async function getAccount(
 	return (await import("./live.server")).getLiveAccount(request, context);
 }
 
+export async function getLeadTarget(
+	request: Request,
+	context: AppLoadContext,
+	ref: string,
+) {
+	return (await import("./live.server")).getLiveLeadTarget(
+		request,
+		context,
+		ref,
+	);
+}
+
 export async function getExport(
 	request: Request,
 	context: AppLoadContext,

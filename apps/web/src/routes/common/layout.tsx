@@ -13,6 +13,7 @@ import {
 	tabIndexFor,
 	tabsFor,
 } from "~/components/common/navigation";
+import { PushSync } from "~/components/common/push-sync";
 import { Toaster } from "~/components/ui/toaster";
 import { useSwipe } from "~/hooks/use-swipe";
 import { getStoreStart } from "~/lib/api.server";
@@ -101,6 +102,7 @@ export default function Layout({ loaderData }: Route.ComponentProps) {
 			</div>
 			<div className="curtain pointer-events-none fixed inset-0 z-50" />
 			{start && <Toaster />}
+			<PushSync />
 		</StoreProvider>
 	);
 }

@@ -10,6 +10,7 @@ import {
 	say,
 	t,
 } from "~/lib/i18n";
+import { setLanguage } from "~/lib/language";
 import { themes, usePreferences } from "~/lib/preferences";
 
 type PreferencesCardProps = { lang: Lang; children?: React.ReactNode };
@@ -38,7 +39,10 @@ export function PreferencesCard({ lang, children }: PreferencesCardProps) {
 						options={languages}
 						names={languageNames}
 						value={lang}
-						onChange={(value) => navigate(localePath(value, path))}
+						onChange={(value) => {
+							setLanguage(value);
+							navigate(localePath(value, path));
+						}}
 					/>
 				</Line>
 				{children}

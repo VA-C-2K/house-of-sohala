@@ -1,6 +1,7 @@
 import { Form, useLocation } from "react-router";
 import { BusinessSwitcher } from "~/components/lender/business-switcher";
 import { Actions, Button } from "~/components/ui/button";
+import { submitAfterForgetting } from "~/lib/push";
 import { useMaybeStore, useSay, useStore } from "~/store/store";
 import type { Role, StoreState } from "~/store/types";
 import { GoogleButton } from "./google-button";
@@ -30,7 +31,12 @@ export function RoleGate({ allow, children }: RoleGateProps) {
 							: "This Google account has no shop or service yet.",
 					)}
 				</p>
-				<Form method="post" action="/auth/sign-out" reloadDocument>
+				<Form
+					method="post"
+					action="/auth/sign-out"
+					reloadDocument
+					onSubmit={submitAfterForgetting}
+				>
 					<input type="hidden" name="next" value={pathname} />
 					<Actions>
 						<Button type="submit">{say("Sign out")}</Button>

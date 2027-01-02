@@ -1,12 +1,14 @@
 import type { Me } from "@sohala/shared";
 import { Form, Link, useLocation } from "react-router";
 import { GoogleButton } from "~/components/common/google-button";
+import { NotificationsRow } from "~/components/common/notifications-row";
 import { PreferencesCard } from "~/components/common/preferences-card";
 import { Actions, Button } from "~/components/ui/button";
 import { Icon } from "~/components/ui/icon";
 import { useLikes } from "~/hooks/use-likes";
 import { getMe } from "~/lib/api.server";
 import { getLang, type Lang, localePath, t } from "~/lib/i18n";
+import { submitAfterForgetting } from "~/lib/push";
 import { pageMeta } from "~/lib/seo";
 import { useSay } from "~/store/store";
 import type { Route } from "./+types/account";
@@ -41,7 +43,9 @@ export default function Account({ loaderData }: Route.ComponentProps) {
 				{me !== undefined && <LiveProfile lang={lang} me={me} />}
 				<PreferencesCard lang={lang}>
 					{me !== undefined && <LiveShortcuts lang={lang} />}
+					{me && <NotificationsRow />}
 				</PreferencesCard>
+				<LegalLinks lang={lang} />
 			</div>
 		</>
 	);
@@ -97,7 +101,12 @@ function LiveProfile({ lang, me }: LiveProfileProps) {
 					<b>{me.name}</b>
 					<p className="break-all text-muted text-sm">{me.email}</p>
 				</div>
-				<Form method="post" action="/auth/sign-out" reloadDocument>
+				<Form
+					method="post"
+					action="/auth/sign-out"
+					reloadDocument
+					onSubmit={submitAfterForgetting}
+				>
 					<input type="hidden" name="next" value={pathname} />
 					<Button type="submit">{say("Sign out")}</Button>
 				</Form>
@@ -115,6 +124,24 @@ function LiveProfile({ lang, me }: LiveProfileProps) {
 				</Link>
 			))}
 		</section>
+	);
+}
+
+function LegalLinks({ lang }: { lang: Lang }) {
+	const { legal } = t(lang);
+	return (
+		<nav>
+			<Link to={localePath(lang, "/privacy")} className={rowClass}>
+				<Icon name="shield" />
+				<span className="grow">{legal.privacyTitle}</span>
+				<Icon name="next" />
+			</Link>
+			<Link to={localePath(lang, "/terms")} className={rowClass}>
+				<Icon name="list" />
+				<span className="grow">{legal.termsTitle}</span>
+				<Icon name="next" />
+			</Link>
+		</nav>
 	);
 }
 

@@ -95,6 +95,7 @@ export type Notice = {
 	date?: string;
 	to: string;
 	isRead?: boolean;
+	raw?: boolean;
 };
 
 export type Stock = { pieces: number; out: Record<string, number> };
@@ -485,13 +486,6 @@ export type Action =
 			proof: string;
 	  }
 	| { type: "report"; about: string; reason: string; note: string }
-	| {
-			type: "ask";
-			question: string;
-			person: Person;
-			lang: Lang;
-			area: Role;
-	  }
 	| { type: "vote"; code: string; lookId: string }
 	| { type: "undo" }
 	| { type: "lead"; ref: string; change: LeadChange; jobs?: Job[] }
@@ -547,21 +541,11 @@ export type Action =
 	| { type: "checkCancellation"; ref: string; approve: boolean }
 	| { type: "markPaid"; id: number };
 
-export type ReetReply = {
-	text: string;
-	lines?: CartLine[];
-	rows?: { icon: string; title: string; text: string }[];
-	draft?: string;
-	link?: { to: string; text: string };
-	resting?: boolean;
-};
-
 export type ActionResult = {
 	account?: AccountData;
 	sent?: string[];
 	notSent?: string[];
 	refused?: string;
 	warnings?: string[];
-	reply?: ReetReply;
 	distances?: Record<number, number>;
 };

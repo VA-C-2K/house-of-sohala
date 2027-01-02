@@ -14,6 +14,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"15 days’ credit": { mr: "15 दिवसांची उधारी", hi: "15 दिन का उधार" },
 	"30 days": { mr: "30 दिवस", hi: "30 दिन" },
 	"7 days": { mr: "7 दिवस", hi: "7 दिन" },
+	"A booking can be up to 90 days": {
+		mr: "बुकिंग जास्तीत जास्त 90 दिवसांची असू शकते",
+		hi: "बुकिंग अधिकतम 90 दिनों की हो सकती है",
+	},
 	"A new shop name, address, phone or WhatsApp number hides your page until an admin checks it again.":
 		{
 			mr: "नवीन दुकानाचे नाव, पत्ता, फोन किंवा WhatsApp नंबर दिल्यास अॅडमिन पुन्हा तपासेपर्यंत तुमचे पान लपवले जाते.",
@@ -41,13 +45,20 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "ग्राहकांना दाखवण्यासाठी फोटो, नाव, भाडे आणि साइज जोडा.",
 		hi: "ग्राहकों को दिखाने के लिए फ़ोटो, नाम, किराया और साइज़ जोड़ें.",
 	},
-	"Add all to cart": { mr: "सर्व कार्टमध्ये टाका", hi: "सब कार्ट में डालें" },
 	"Add another job": { mr: "आणखी एक काम जोडा", hi: "एक और काम जोड़ें" },
 	"Add both the start and the end time.": {
 		mr: "सुरू आणि संपण्याची दोन्ही वेळ टाका.",
 		hi: "शुरू और खत्म होने का समय, दोनों डालें.",
 	},
+	"Add money notes after the booking is confirmed": {
+		mr: "बुकिंग पक्की झाल्यावर पैशांच्या नोंदी जोडा",
+		hi: "बुकिंग पक्की होने के बाद पैसों की नोट जोड़ें",
+	},
 	"Add more": { mr: "आणखी जोडा", hi: "और जोड़ें" },
+	"Add more photos after approval": {
+		mr: "मंजुरीनंतर आणखी फोटो जोडा",
+		hi: "मंज़ूरी के बाद और फ़ोटो जोड़ें",
+	},
 	"Add or remove people by Gmail address": {
 		mr: "Gmail पत्त्याने लोक जोडा किंवा काढा",
 		hi: "Gmail पते से लोग जोड़ें या हटाएं",
@@ -60,6 +71,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "ग्राहक का नाम डालें.",
 	},
 	"Add the item name.": { mr: "वस्तूचे नाव टाका.", hi: "चीज़ का नाम डालें." },
+	"Add the job time and team": {
+		mr: "कामाची वेळ आणि टीम जोडा",
+		hi: "काम का समय और टीम जोड़ें",
+	},
 	"Add the package name.": { mr: "पॅकेजचे नाव टाका.", hi: "पैकेज का नाम डालें." },
 	"Add the size.": { mr: "साइझ टाका.", hi: "साइज़ डालें." },
 	"Add to your list": { mr: "तुमच्या यादीत जोडा", hi: "अपनी सूची में जोड़ें" },
@@ -67,6 +82,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Add your items now, so everything is ready on day one.": {
 		mr: "वस्तू आत्ताच जोडा, म्हणजे पहिल्या दिवशी सर्व तयार असेल.",
 		hi: "चीज़ें अभी जोड़ें, ताकि पहले दिन सब तैयार हो।",
+	},
+	"Add your phone number first": {
+		mr: "आधी तुमचा फोन नंबर जोडा",
+		hi: "पहले अपना फ़ोन नंबर जोड़ें",
 	},
 	Added: { mr: "जोडले", hi: "जोड़ा" },
 	"Added by": { mr: "कोणी जोडले", hi: "किसने जोड़ा" },
@@ -83,6 +102,14 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "सभी चीज़ें वापस दर्ज कीं",
 	},
 	"All out": { mr: "सर्व बाहेर", hi: "सब बाहर" },
+	"Already marked back": {
+		mr: "आधीच परत आल्याची नोंद आहे",
+		hi: "पहले ही वापस आने की दर्ज है",
+	},
+	"Already marked out": {
+		mr: "आधीच बाहेर दिल्याची नोंद आहे",
+		hi: "पहले ही बाहर दिए जाने की दर्ज है",
+	},
 	Amount: { mr: "रक्कम", hi: "रकम" },
 	"Amount (₹)": { mr: "रक्कम (₹)", hi: "रकम (₹)" },
 	"An admin checked this: booked.": {
@@ -109,6 +136,18 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "अ‍ॅडमिन हे रद्द करणे तपासत आहेत.",
 		hi: "एडमिन यह रद्द करना जाँच रहे हैं।",
 	},
+	"An item you wanted is free now": {
+		mr: "तुम्हाला हवी असलेली वस्तू आता मोकळी आहे",
+		hi: "आप जो वस्तु चाहते थे वह अब खाली है",
+	},
+	"An owner cannot be removed": {
+		mr: "मालकाला काढता येत नाही",
+		hi: "मालिक को हटाया नहीं जा सकता",
+	},
+	"Another item has this code": {
+		mr: "दुसऱ्या वस्तूचा हा कोड आहे",
+		hi: "दूसरी वस्तु का यही कोड है",
+	},
 	"Another item has this code.": {
 		mr: "दुसऱ्या वस्तूला हा कोड आहे.",
 		hi: "दूसरी चीज़ का यह कोड है.",
@@ -121,6 +160,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Approve: { mr: "मंजूर करा", hi: "मंज़ूर करें" },
 	"Approve cancellation": { mr: "रद्द करणे मंजूर करा", hi: "रद्द करना मंज़ूर करें" },
 	"Approve {name}": { mr: "{name} मंजूर करा", hi: "{name} को मंज़ूर करें" },
+	"Approve, or reject with a reason": {
+		mr: "मंजूर करा, किंवा कारण देऊन नाकारा",
+		hi: "मंज़ूर करें, या कारण देकर अस्वीकार करें",
+	},
 	"Approved by an admin": { mr: "अ‍ॅडमिनने मंजूर केले", hi: "एडमिन ने मंज़ूर किया" },
 	"Approved by an admin on {date}.": {
 		mr: "{date} ला अ‍ॅडमिनने मंजूर केले.",
@@ -128,16 +171,13 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	},
 	Apr: { mr: "एप्रिल", hi: "अप्रैल" },
 	Area: { mr: "परिसर", hi: "इलाका" },
+	"Artist not found": { mr: "कलाकार सापडला नाही", hi: "कलाकार नहीं मिला" },
 	"Ask Reet": { mr: "रीतला विचारा", hi: "रीत से पूछें" },
-	"Ask about lenders or launch": {
-		mr: "दुकानदार किंवा लाँचबद्दल विचारा",
-		hi: "दुकानदार या लॉन्च के बारे में पूछें",
-	},
-	"Ask about your listings": {
-		mr: "तुमच्या लिस्टिंगबद्दल विचारा",
-		hi: "अपनी लिस्टिंग के बारे में पूछें",
-	},
 	"Ask for this date": { mr: "या तारखेसाठी विचारा", hi: "इस तारीख के लिए पूछें" },
+	"Ask for up to 90 days": {
+		mr: "जास्तीत जास्त 90 दिवसांसाठी विचारा",
+		hi: "अधिकतम 90 दिनों के लिए पूछें",
+	},
 	"At my place": { mr: "माझ्याकडे", hi: "मेरे यहाँ" },
 	"At the venue": { mr: "कार्यस्थळी", hi: "कार्यक्रम स्थल पर" },
 	Aug: { mr: "ऑग", hi: "अग" },
@@ -183,7 +223,12 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Bringing back…": { mr: "परत आणत आहे…", hi: "वापस ला रहे हैं…" },
 	"Browse outfits": { mr: "पोशाख पहा", hi: "पोशाक देखें" },
 	Business: { mr: "व्यवसाय", hi: "कारोबार" },
+	"Business limit reached": {
+		mr: "व्यवसायांची मर्यादा संपली",
+		hi: "व्यवसायों की सीमा पूरी हो गई",
+	},
 	"Business name": { mr: "व्यवसायाचे नाव", hi: "व्यवसाय का नाम" },
+	"Business not found": { mr: "व्यवसाय सापडला नाही", hi: "व्यवसाय नहीं मिला" },
 	"Busy at this time": { mr: "या वेळी व्यस्त", hi: "इस समय व्यस्त" },
 	"By your prices it is {price}.": {
 		mr: "तुमच्या दरांप्रमाणे {price}.",
@@ -224,6 +269,11 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	},
 	Channel: { mr: "माध्यम", hi: "माध्यम" },
 	"Check the amount.": { mr: "रक्कम तपासा.", hi: "रकम जांचें." },
+	"Check the details": { mr: "तपशील तपासा", hi: "विवरण जाँचें" },
+	"Check the phone number or cart": {
+		mr: "फोन नंबर किंवा यादी तपासा",
+		hi: "फ़ोन नंबर या सूची जाँचें",
+	},
 	"Check the size for this item.": {
 		mr: "या वस्तूची साइझ तपासा.",
 		hi: "इस चीज़ का साइज़ जांचें.",
@@ -242,6 +292,9 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "कितने बचे हैं देखने के लिए साइज़ चुनें।",
 	},
 	"Choose an item": { mr: "वस्तू निवडा", hi: "चीज़ चुनें" },
+	"Choose one of your teams": { mr: "तुमची एक टीम निवडा", hi: "अपनी एक टीम चुनें" },
+	"Choose the item": { mr: "वस्तू निवडा", hi: "वस्तु चुनें" },
+	"Choose the size": { mr: "साइज निवडा", hi: "साइज़ चुनें" },
 	"Choose the sizes first.": { mr: "आधी साइझ निवडा.", hi: "पहले साइज़ चुनें।" },
 	"Choose your date and time first.": {
 		mr: "आधी तारीख आणि वेळ निवडा.",
@@ -290,13 +343,6 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Contacts: { mr: "संपर्क", hi: "संपर्क" },
 	Continue: { mr: "पुढे", hi: "आगे" },
 	"Continue with Google": { mr: "Google ने पुढे जा", hi: "Google से जारी रखें" },
-	Copied: { mr: "कॉपी झाले", hi: "कॉपी हुआ" },
-	Copy: { mr: "कॉपी करा", hi: "कॉपी करें" },
-	"Copy did not work. Select the text and copy it.": {
-		mr: "कॉपी झाले नाही. मजकूर निवडून कॉपी करा.",
-		hi: "कॉपी नहीं हुआ। टेक्स्ट चुनकर कॉपी करें।",
-	},
-	"Copying…": { mr: "कॉपी करत आहे…", hi: "कॉपी कर रहे हैं…" },
 	"Create shop account": { mr: "दुकानाचे खाते तयार करा", hi: "दुकान का खाता बनाएँ" },
 	"Credit ended {date}": {
 		mr: "मुदत {date} ला संपली",
@@ -373,11 +419,6 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "तुमचे रजिस्टर डाउनलोड करा",
 		hi: "अपना रजिस्टर डाउनलोड करें",
 	},
-	Draft: { mr: "मसुदा", hi: "ड्राफ़्ट" },
-	"Draft a message to Zari asking for photos": {
-		mr: "झरीला फोटो मागणारा संदेश लिहा",
-		hi: "ज़री से फ़ोटो माँगने का संदेश लिखें",
-	},
 	Draping: { mr: "साडी नेसवणे", hi: "ड्रेपिंग" },
 	Due: { mr: "देय", hi: "बाकी" },
 	"Due date": { mr: "शेवटची तारीख", hi: "आखिरी तारीख" },
@@ -400,6 +441,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Engagement: { mr: "साखरपुडा", hi: "सगाई" },
 	Enquiry: { mr: "चौकशी", hi: "पूछताछ" },
 	"Enquiry accepted": { mr: "चौकशी स्वीकारली", hi: "पूछताछ मंज़ूर" },
+	"Enquiry not found": { mr: "चौकशी सापडली नाही", hi: "पूछताछ नहीं मिली" },
 	"Enquiry not sent": { mr: "चौकशी पाठवली नाही", hi: "पूछताछ नहीं भेजी गई" },
 	"Enquiry sent": { mr: "चौकशी पाठवली", hi: "पूछताछ भेजी" },
 	"Enter 10 digits.": { mr: "10 अंक भरा.", hi: "10 अंक भरें।" },
@@ -420,6 +462,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Family and guests": { mr: "कुटुंब आणि पाहुणे", hi: "परिवार और मेहमान" },
 	"Family emergency": { mr: "घरची अडचण", hi: "घर की इमरजेंसी" },
 	Feb: { mr: "फेब्रु", hi: "फ़र" },
+	"Feedback not found": { mr: "अभिप्राय सापडला नाही", hi: "प्रतिक्रिया नहीं मिली" },
 	"Feedback reported": { mr: "अभिप्राय कळवला", hi: "राय की रिपोर्ट की गई" },
 	Fees: { mr: "फी", hi: "फ़ीस" },
 	"Feta artist": { mr: "फेटा कलाकार", hi: "साफा कलाकार" },
@@ -501,6 +544,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	HD: { mr: "HD", hi: "HD" },
 	"Hair and draping": { mr: "केशरचना आणि साडी नेसवणे", hi: "बाल और साड़ी ड्रेपिंग" },
 	"Hair styling": { mr: "केशरचना", hi: "हेयर स्टाइलिंग" },
+	"Haldi kurta under ₹2,000": {
+		mr: "₹2,000 खाली हळदीचा कुर्ता",
+		hi: "₹2,000 से कम में हल्दी का कुर्ता",
+	},
 	"Haldi outfit with jewellery under ₹3,000": {
 		mr: "हळदीचा पोशाख आणि दागिने, ₹3,000 च्या आत",
 		hi: "हल्दी की पोशाक और गहने, ₹3,000 से कम",
@@ -516,6 +563,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "तिच्यासाठी, त्याच्यासाठी किंवा दोन्ही",
 		hi: "लेडीज़, जेंट्स या दोनों",
 	},
+	"Here is what I found": { mr: "मला हे सापडले", hi: "मुझे ये मिले" },
 	"Hi, I saw {name} on House of Sohala. My booking number is {ref}.": {
 		mr: "नमस्कार, मी House of Sohala वर {name} पाहिले. माझा बुकिंग क्रमांक {ref} आहे.",
 		hi: "नमस्ते, मैंने House of Sohala पर {name} देखा। मेरा बुकिंग नंबर {ref} है।",
@@ -542,18 +590,6 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "बुकिंग रद्द करने के लिए दबाकर रखें",
 	},
 	Home: { mr: "होम", hi: "होम" },
-	"How close are we to the launch gate?": {
-		mr: "लाँचच्या किती जवळ आहोत?",
-		hi: "हम लॉन्च के कितने पास हैं?",
-	},
-	"How do I get more WhatsApp taps?": {
-		mr: "व्हॉट्सअ‍ॅपवर जास्त विचारणा कशी मिळेल?",
-		hi: "व्हाट्सऐप पर ज़्यादा पूछताछ कैसे मिले?",
-	},
-	"How does the deposit work?": {
-		mr: "डिपॉझिट कसे असते?",
-		hi: "डिपॉज़िट कैसे होता है?",
-	},
 	"How many of each size: 1": {
 		mr: "प्रत्येक साइझचे किती: 1",
 		hi: "हर साइज़ के कितने: 1",
@@ -574,7 +610,6 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "वस्तू आणि बुकिंग आणा, किंवा रजिस्टर डाउनलोड करा",
 		hi: "चीज़ें और बुकिंग लाएं, या रजिस्टर डाउनलोड करें",
 	},
-	"In cart": { mr: "कार्टमध्ये आहे", hi: "कार्ट में है" },
 	"In credit": { mr: "उधारीत", hi: "उधार में" },
 	"Indo-western": { mr: "इंडो-वेस्टर्न", hi: "इंडो-वेस्टर्न" },
 	Instagram: { mr: "Instagram", hi: "Instagram" },
@@ -605,28 +640,22 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Item is not as shown": { mr: "वस्तू फोटोसारखी नाही", hi: "चीज़ फ़ोटो जैसी नहीं" },
 	"Item name": { mr: "वस्तूचे नाव", hi: "चीज़ का नाम" },
 	"Item name or code": { mr: "वस्तूचे नाव किंवा कोड", hi: "चीज़ का नाम या कोड" },
+	"Item not found": { mr: "वस्तू सापडली नाही", hi: "वस्तु नहीं मिली" },
 	Items: { mr: "वस्तू", hi: "चीज़ें" },
+	"Items already went out, so only the return date and details can change": {
+		mr: "वस्तू आधीच बाहेर गेल्या आहेत, म्हणून फक्त परत करण्याची तारीख आणि तपशील बदलता येतात",
+		hi: "वस्तुएँ पहले ही जा चुकी हैं, इसलिए सिर्फ़ वापसी की तारीख और विवरण बदले जा सकते हैं",
+	},
 	Ivory: { mr: "आयव्हरी", hi: "आइवरी" },
 	"Ivory and gold": { mr: "आयव्हरी आणि सोनेरी", hi: "आइवरी और सुनहरा" },
 	"Ivory with red stole": { mr: "आयव्हरी, लाल स्टोल", hi: "आइवरी, लाल स्टोल" },
-	"I’ll help with listing descriptions, stock and tips to get more taps. I do not see customer names or numbers.":
-		{
-			mr: "लिस्टिंगचे वर्णन, स्टॉक आणि जास्त विचारणा मिळवायला मी मदत करेन. ग्राहकांची नावे किंवा नंबर मला दिसत नाहीत.",
-			hi: "लिस्टिंग का विवरण, स्टॉक और ज़्यादा पूछताछ में मैं मदद करूँगी। ग्राहकों के नाम या नंबर मुझे नहीं दिखते।",
-		},
-	"I’ll help you put a full look together. Tell me the event, date and budget.":
-		{
-			mr: "मी तुम्हाला पूर्ण लुक जमवायला मदत करते. कार्यक्रम, तारीख आणि बजेट सांगा.",
-			hi: "मैं आपका पूरा लुक बनाने में मदद करूँगी। मौका, तारीख और बजट बताएँ।",
-		},
-	"I’ll summarise lenders, check the launch gate and draft messages. You approve, reject and send.":
-		{
-			mr: "मी दुकानदारांचा सारांश देते, लाँच तपासते आणि संदेश लिहिते. मंजूर, नाकारणे आणि पाठवणे तुमच्याकडे.",
-			hi: "मैं दुकानदारों का सार देती हूँ, लॉन्च जाँचती हूँ और संदेश लिखती हूँ। मंज़ूरी, अस्वीकार और भेजना आपके हाथ में।",
-		},
 	Jan: { mr: "जाने", hi: "जन" },
 	Jewellery: { mr: "दागिने", hi: "गहने" },
 	"Job {number}": { mr: "काम {number}", hi: "काम {number}" },
+	"Jobs can be changed only on an accepted or booked enquiry": {
+		mr: "कामे फक्त स्वीकारलेल्या किंवा बुक झालेल्या चौकशीत बदलता येतात",
+		hi: "काम सिर्फ़ स्वीकार की गई या बुक हुई पूछताछ में बदले जा सकते हैं",
+	},
 	"Jobs today": { mr: "आजची कामे", hi: "आज के काम" },
 	Jodhpuri: { mr: "जोधपुरी", hi: "जोधपुरी" },
 	Jul: { mr: "जुलै", hi: "जुल" },
@@ -665,13 +694,16 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Live listings": { mr: "सुरू लिस्टिंग", hi: "चालू लिस्टिंग" },
 	Loading: { mr: "लोड होत आहे", hi: "लोड हो रहा है" },
 	"Long haar": { mr: "लांब हार", hi: "लंबा हार" },
-	"Look total": { mr: "लुकची एकूण रक्कम", hi: "लुक का कुल" },
 	"Maang tikka": { mr: "मांग टिका", hi: "मांग टीका" },
 	"Makeup artist": { mr: "मेकअप आर्टिस्ट", hi: "मेकअप आर्टिस्ट" },
 	Mar: { mr: "मार्च", hi: "मार्च" },
 	"Mark all returned": { mr: "सर्व परत आले", hi: "सब वापस आया" },
 	"Mark as paid": { mr: "पैसे भरले म्हणून नोंदवा", hi: "भुगतान हुआ दर्ज करें" },
 	"Mark cleaning day": { mr: "स्वच्छतेचा दिवस ठेवा", hi: "सफ़ाई का दिन रखें" },
+	"Mark it out first": {
+		mr: "आधी बाहेर दिल्याची नोंद करा",
+		hi: "पहले बाहर दिया दर्ज करें",
+	},
 	"Mark not available": { mr: "उपलब्ध नाही करा", hi: "उपलब्ध नहीं करें" },
 	"Marked all out": { mr: "सर्व बाहेर म्हणून नोंदवले", hi: "सब बाहर किया गया" },
 	"Marked as booked": { mr: "बुक झाले असे नोंदवले", hi: "बुक हुआ लिखा गया" },
@@ -692,6 +724,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Messages: { mr: "सूचना", hi: "सूचनाएं" },
 	Mon: { mr: "सोम", hi: "सोम" },
 	Money: { mr: "पैसे", hi: "पैसे" },
+	"Monthly results need the Full plan": {
+		mr: "मासिक निकालासाठी फुल प्लॅन लागतो",
+		hi: "मासिक नतीजों के लिए फुल प्लान चाहिए",
+	},
 	"More pieces": { mr: "नग वाढवा", hi: "पीस बढ़ाएं" },
 	"More teams": { mr: "जास्त टीम", hi: "ज़्यादा टीमें" },
 	Morning: { mr: "सकाळ", hi: "सुबह" },
@@ -721,6 +757,14 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Needs your reply": { mr: "तुमचे उत्तर हवे", hi: "आपका जवाब चाहिए" },
 	New: { mr: "नवीन", hi: "नया" },
 	"New chat": { mr: "नवीन चॅट", hi: "नई चैट" },
+	"New contact from a customer": {
+		mr: "ग्राहकाचा नवीन संपर्क",
+		hi: "ग्राहक का नया संपर्क",
+	},
+	"New enquiry, reply within 24 hours": {
+		mr: "नवीन चौकशी, २४ तासांत उत्तर द्या",
+		hi: "नई पूछताछ, २४ घंटे में जवाब दें",
+	},
 	"New here?": { mr: "नवीन आहात?", hi: "नए हैं?" },
 	"New notification": { mr: "नवीन सूचना", hi: "नई सूचना" },
 	"Next bill": { mr: "पुढचे बिल", hi: "अगला बिल" },
@@ -729,6 +773,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "अगला दिन पहले से बुक है",
 	},
 	No: { mr: "नाही", hi: "नहीं" },
+	"No answer in 24 hours, so your enquiry expired": {
+		mr: "२४ तासांत उत्तर नाही, म्हणून तुमची चौकशी संपली",
+		hi: "२४ घंटे में जवाब नहीं मिला, इसलिए आपकी पूछताछ समाप्त हो गई",
+	},
 	"No bookings on this day.": {
 		mr: "या दिवशी बुकिंग नाही.",
 		hi: "इस दिन कोई बुकिंग नहीं.",
@@ -750,6 +798,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "या फिल्टरमध्ये पोशाख नाहीत",
 		hi: "इन फ़िल्टर में कोई पोशाक नहीं",
 	},
+	"No piece is free for these days": {
+		mr: "या दिवसांसाठी एकही नग मोकळा नाही",
+		hi: "इन दिनों के लिए कोई पीस खाली नहीं है",
+	},
 	"No piece is free on these dates.": {
 		mr: "या तारखांना एकही नग मोकळा नाही.",
 		hi: "इन तारीखों पर कोई पीस खाली नहीं.",
@@ -762,6 +814,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "दुकान साइझ पक्की करेपर्यंत नग राखला जात नाही.",
 		hi: "दुकान साइज़ पक्का करने तक पीस नहीं रोका जाता।",
 	},
+	"No proof": { mr: "पुरावा नाही", hi: "सबूत नहीं" },
 	"No proof was added.": {
 		mr: "पुरावा जोडलेला नाही.",
 		hi: "कोई सबूत नहीं जोड़ा गया।",
@@ -774,6 +827,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "कोणीही वाट पाहत नाही.",
 		hi: "कोई इंतज़ार में नहीं है।",
 	},
+	"Not allowed": { mr: "परवानगी नाही", hi: "अनुमति नहीं है" },
 	"Not available for this date": {
 		mr: "या तारखेला उपलब्ध नाही",
 		hi: "इस तारीख को उपलब्ध नहीं",
@@ -781,6 +835,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Not available right now": { mr: "सध्या उपलब्ध नाही", hi: "अभी उपलब्ध नहीं" },
 	"Not booked": { mr: "बुक झाले नाही", hi: "बुक नहीं हुआ" },
 	"Not chosen": { mr: "निवडली नाही", hi: "नहीं चुनी" },
+	"Not found": { mr: "सापडले नाही", hi: "नहीं मिला" },
 	"Not free on these dates": {
 		mr: "या तारखांना उपलब्ध नाही",
 		hi: "इन तारीखों पर उपलब्ध नहीं",
@@ -794,13 +849,32 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "आज काहीही बाहेर जाणार किंवा परत येणार नाही.",
 		hi: "आज कुछ बाहर नहीं जाएगा, न वापस आएगा.",
 	},
+	"Nothing is held": { mr: "काहीही राखून ठेवलेले नाही", hi: "कुछ भी होल्ड पर नहीं है" },
 	"Nothing liked yet": {
 		mr: "अजून काहीही आवडलेले नाही",
 		hi: "अभी कुछ पसंद नहीं किया",
 	},
+	"Nothing matches. Try another event, budget or colour.": {
+		mr: "काहीही जुळत नाही. दुसरा कार्यक्रम, बजेट किंवा रंग वापरून पहा.",
+		hi: "कुछ नहीं मिला। कोई और कार्यक्रम, बजट या रंग आज़माइए।",
+	},
 	"Nothing new.": { mr: "नवीन काही नाही.", hi: "कुछ नया नहीं।" },
+	"Nothing to check": { mr: "तपासण्यासारखे काही नाही", hi: "जाँचने के लिए कुछ नहीं" },
 	"Nothing to review.": { mr: "तपासण्यासारखे काही नाही.", hi: "जाँचने को कुछ नहीं।" },
-	Notifications: { mr: "सूचना", hi: "सूचनाएं" },
+	Notifications: { mr: "सूचना", hi: "सूचनाएँ" },
+	"Notifications are blocked in your browser settings. Allow them there, then come back and turn them on.":
+		{
+			mr: "ब्राउझरच्या सेटिंगमध्ये सूचना बंद केल्या आहेत. तिथे परवानगी द्या, मग परत येऊन चालू करा.",
+			hi: "ब्राउज़र की सेटिंग में सूचनाएँ रोकी गई हैं। वहाँ अनुमति दें, फिर वापस आकर चालू करें।",
+		},
+	"Notifications are on for this device.": {
+		mr: "या डिव्हाइसवर सूचना चालू आहेत.",
+		hi: "इस डिवाइस पर सूचनाएँ चालू हैं।",
+	},
+	"Notifications did not turn on. Try again.": {
+		mr: "सूचना चालू झाल्या नाहीत. पुन्हा प्रयत्न करा.",
+		hi: "सूचनाएँ चालू नहीं हुईं। फिर कोशिश करें।",
+	},
 	"Notify me": { mr: "मला कळवा", hi: "मुझे बताएं" },
 	Nov: { mr: "नोव्हें", hi: "नवं" },
 	Numbers: { mr: "आकडे", hi: "आँकड़े" },
@@ -843,11 +917,35 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "फक्त 1 शिल्लक, लवकर संपतेय",
 		hi: "सिर्फ़ 1 बचा, जल्दी खत्म हो रहा है",
 	},
+	"Only a confirmed booking can be cancelled": {
+		mr: "फक्त पक्की बुकिंग रद्द करता येते",
+		hi: "सिर्फ़ पक्की बुकिंग रद्द हो सकती है",
+	},
+	"Only a confirmed booking can change its date": {
+		mr: "फक्त पक्की बुकिंगची तारीख बदलता येते",
+		hi: "सिर्फ़ पक्की बुकिंग की तारीख बदली जा सकती है",
+	},
+	"Only a confirmed booking can have a cleaning day": {
+		mr: "फक्त पक्क्या बुकिंगला स्वच्छतेचा दिवस ठेवता येतो",
+		hi: "सिर्फ़ पक्की बुकिंग में सफ़ाई का दिन रखा जा सकता है",
+	},
+	"Only a confirmed booking can send items out": {
+		mr: "फक्त पक्क्या बुकिंगमधून वस्तू बाहेर पाठवता येतात",
+		hi: "सिर्फ़ पक्की बुकिंग से वस्तुएँ बाहर भेजी जा सकती हैं",
+	},
+	"Only an accepted enquiry can be cancelled here": {
+		mr: "येथे फक्त स्वीकारलेली चौकशी रद्द करता येते",
+		hi: "यहाँ सिर्फ़ स्वीकार की गई पूछताछ रद्द हो सकती है",
+	},
 	"Only approved admin emails can sign in. Keep 2-Step Verification on for your Google account.":
 		{
 			mr: "फक्त मंजूर अ‍ॅडमिन ईमेलच साइन इन करू शकतात. तुमच्या Google खात्यावर 2-Step Verification चालू ठेवा.",
 			hi: "सिर्फ़ मंज़ूर एडमिन ईमेल ही साइन इन कर सकते हैं। अपने Google खाते पर 2-Step Verification चालू रखें।",
 		},
+	"Only clothes and jewellery go out": {
+		mr: "फक्त कपडे आणि दागिने बाहेर जातात",
+		hi: "सिर्फ़ कपड़े और गहने बाहर जाते हैं",
+	},
 	"Only for clothes: 40": {
 		mr: "फक्त कपड्यांसाठी: 40",
 		hi: "सिर्फ कपड़ों के लिए: 40",
@@ -891,6 +989,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "त्याआधी जुने बिल भरा, नाहीतर तुम्ही ग्राहकांना दिसणार नाही.",
 		hi: "उससे पहले पुराना बिल भरें, नहीं तो आप ग्राहकों को नहीं दिखेंगे.",
 	},
+	"Pay the pending fee to make changes": {
+		mr: "बदल करण्यासाठी बाकी शुल्क भरा",
+		hi: "बदलाव के लिए बकाया शुल्क भरें",
+	},
 	"Payment added": { mr: "पेमेंट जोडले", hi: "भुगतान जोड़ा गया" },
 	Payments: { mr: "पेमेंट", hi: "पेमेंट" },
 	"Pearl white": { mr: "मोतिया पांढरा", hi: "मोतिया सफ़ेद" },
@@ -898,12 +1000,19 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Period: { mr: "कालावधी", hi: "अवधि" },
 	Phone: { mr: "फोन", hi: "फ़ोन" },
 	"Phone number": { mr: "फोन नंबर", hi: "फ़ोन नंबर" },
+	"Photo is too large": { mr: "फोटो खूप मोठा आहे", hi: "फ़ोटो बहुत बड़ा है" },
+	"Photo not found": { mr: "फोटो सापडला नाही", hi: "फ़ोटो नहीं मिला" },
 	Photos: { mr: "फोटो", hi: "फ़ोटो" },
 	"Photos you add are public. Anyone can see them.": {
 		mr: "तुम्ही जोडलेले फोटो सार्वजनिक असतात. कोणीही ते पाहू शकतो.",
 		hi: "आपके जोड़े गए फोटो सार्वजनिक होते हैं। कोई भी उन्हें देख सकता है।",
 	},
+	"Pick a date from today": {
+		mr: "आजपासूनची तारीख निवडा",
+		hi: "आज से आगे की तारीख चुनें",
+	},
 	"Pick a new date": { mr: "नवीन तारीख निवडा", hi: "नई तारीख चुनें" },
+	"Pick a time": { mr: "वेळ निवडा", hi: "समय चुनें" },
 	"Piece released": { mr: "नग सोडला", hi: "पीस छोड़ दिया" },
 	Pieces: { mr: "नग", hi: "पीस" },
 	"Pieces in the set": { mr: "सेटमधील दागिने", hi: "सेट के गहने" },
@@ -926,10 +1035,6 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	},
 	Preferences: { mr: "तुमच्या आवडी", hi: "आपकी पसंद" },
 	"Price (₹)": { mr: "किंमत (₹)", hi: "कीमत (₹)" },
-	"Price and stock read from the listings just now.": {
-		mr: "किंमत आणि उपलब्धता आत्ताच लिस्टिंगमधून घेतली.",
-		hi: "कीमत और स्टॉक अभी लिस्टिंग से लिया।",
-	},
 	"Price if bought (₹)": {
 		mr: "विकत घेतल्यास किंमत (₹)",
 		hi: "खरीदने पर कीमत (₹)",
@@ -967,7 +1072,12 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "रीतने उत्तर दिले नाही. तुमचा संदेश जतन आहे. पुन्हा प्रयत्न करा.",
 		hi: "रीत ने जवाब नहीं दिया। आपका संदेश सुरक्षित है। फिर कोशिश करें।",
 	},
-	"Reet is writing": { mr: "रीत लिहीत आहे", hi: "रीत लिख रही है" },
+	"Reet has reached its limit for now. Your message is kept. Try again a little later.":
+		{
+			mr: "रीतची आत्ताची मर्यादा संपली आहे. तुमचा संदेश जतन आहे. थोड्या वेळाने पुन्हा करून पहा.",
+			hi: "रीत की अभी की सीमा पूरी हो गई है। आपका संदेश रखा है। थोड़ी देर बाद फिर कोशिश करें।",
+		},
+	"Reet is searching": { mr: "रीत शोधत आहे", hi: "रीत ढूंढ रही है" },
 	Ref: { mr: "संदर्भ", hi: "रेफ़" },
 	Reject: { mr: "नाकारा", hi: "अस्वीकार करें" },
 	"Reject {name}": { mr: "{name} नाकारा", hi: "{name} को अस्वीकार करें" },
@@ -980,6 +1090,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "{name} की पसंद हटाएँ",
 	},
 	"Remove photo": { mr: "फोटो काढा", hi: "फ़ोटो हटाएँ" },
+	"Remove the photo from the item or profile first": {
+		mr: "आधी वस्तू किंवा प्रोफाइलमधून फोटो काढा",
+		hi: "पहले वस्तु या प्रोफ़ाइल से फ़ोटो हटाएँ",
+	},
 	"Remove {name}": { mr: "{name} काढा", hi: "{name} हटाएँ" },
 	"Remove {name}?": { mr: "{name} यांना काढायचे?", hi: "{name} को हटाएं?" },
 	Removed: { mr: "काढले", hi: "हटाया" },
@@ -999,6 +1113,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "कळवले. अ‍ॅडमिन तपासेल.",
 		hi: "रिपोर्ट हो गई। एडमिन जाँच करेगा।",
 	},
+	"Request is too large": { mr: "विनंती खूप मोठी आहे", hi: "अनुरोध बहुत बड़ा है" },
 	Returned: { mr: "परत आले", hi: "वापस आया" },
 	Review: { mr: "तपासणी", hi: "जाँच" },
 	Reviews: { mr: "अभिप्राय", hi: "समीक्षाएँ" },
@@ -1048,9 +1163,19 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "अपनी पूछताछ और लिस्टिंग देखें। पासवर्ड याद रखने की ज़रूरत नहीं।",
 	},
 	Send: { mr: "पाठवा", hi: "भेजें" },
+	"Send a photo file": { mr: "फोटो फाइल पाठवा", hi: "फ़ोटो फ़ाइल भेजें" },
+	"Send a small photo as proof": {
+		mr: "पुरावा म्हणून लहान फोटो पाठवा",
+		hi: "सबूत के रूप में छोटा फ़ोटो भेजें",
+	},
+	"Send a webp, jpeg or png photo": {
+		mr: "webp, jpeg किंवा png फोटो पाठवा",
+		hi: "webp, jpeg या png फ़ोटो भेजें",
+	},
 	"Send again": { mr: "पुन्हा पाठवा", hi: "फिर से भेजें" },
 	"Send enquiry": { mr: "चौकशी पाठवा", hi: "पूछताछ भेजें" },
 	"Send for approval": { mr: "मंजुरीसाठी पाठवा", hi: "मंज़ूरी के लिए भेजें" },
+	"Send the item": { mr: "वस्तू पाठवा", hi: "वस्तु भेजें" },
 	"Send your profile for checking again?": {
 		mr: "प्रोफाइल पुन्हा तपासणीसाठी पाठवायची?",
 		hi: "प्रोफ़ाइल फिर से जाँच के लिए भेजें?",
@@ -1067,6 +1192,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Shop: { mr: "दुकान", hi: "दुकान" },
 	"Shop address": { mr: "दुकानाचा पत्ता", hi: "दुकान का पता" },
 	"Shop name": { mr: "दुकानाचे नाव", hi: "दुकान का नाम" },
+	"Shop not found": { mr: "दुकान सापडली नाही", hi: "दुकान नहीं मिली" },
 	"Shops and artists": { mr: "दुकाने आणि कलाकार", hi: "दुकानें और कलाकार" },
 	"Show chart": { mr: "आलेख पाहा", hi: "चार्ट देखें" },
 	"Show table": { mr: "तक्ता पाहा", hi: "तालिका देखें" },
@@ -1085,6 +1211,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "ग्राहकों को दिखता है। डिपॉज़िट अपनी दुकान पर लें।",
 	},
 	"Sign in": { mr: "साइन इन", hi: "साइन इन" },
+	"Sign in again": { mr: "पुन्हा साइन इन करा", hi: "फिर से साइन इन करें" },
 	"Sign in did not finish. Try again.": {
 		mr: "साइन इन पूर्ण झाले नाही. पुन्हा प्रयत्न करा.",
 		hi: "साइन इन पूरा नहीं हुआ। फिर से कोशिश करें।",
@@ -1114,6 +1241,10 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "अभिप्राय लिहिण्यासाठी साइन इन करा",
 		hi: "राय लिखने के लिए साइन इन करें",
 	},
+	"Sign in with Google": {
+		mr: "Google ने साइन इन करा",
+		hi: "Google से साइन इन करें",
+	},
 	"Sign in with Google first. Then add your shop details.": {
 		mr: "आधी Google ने साइन इन करा. मग दुकानाची माहिती भरा.",
 		hi: "पहले Google से साइन इन करें। फिर दुकान की जानकारी भरें।",
@@ -1131,6 +1262,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Size for {name}": { mr: "{name} चा साइज", hi: "{name} का साइज़" },
 	"Size {size}": { mr: "साइज {size}", hi: "साइज़ {size}" },
 	Sizes: { mr: "साइझ", hi: "साइज़" },
+	"Something went wrong": { mr: "काहीतरी चुकले", hi: "कुछ गड़बड़ हो गई" },
 	Source: { mr: "कुठून", hi: "कहां से" },
 	Staff: { mr: "स्टाफ", hi: "स्टाफ" },
 	"Staff cannot sign in now": {
@@ -1142,7 +1274,15 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 			mr: "स्टाफ बुकिंग, कॅलेंडर, वस्तू देणे-घेणे आणि पेमेंट सांभाळतो. त्यांना तुमचा प्लॅन किंवा आकडे दिसत नाहीत आणि ते काही हटवू शकत नाहीत.",
 			hi: "स्टाफ बुकिंग, कैलेंडर, चीज़ें देना-लेना और पेमेंट संभालता है. उन्हें आपका प्लान या आंकड़े नहीं दिखते और वे कुछ हटा नहीं सकते.",
 		},
+	"Staff login limit reached": {
+		mr: "कर्मचारी लॉगिनची मर्यादा संपली",
+		hi: "स्टाफ़ लॉगिन की सीमा पूरी हो गई",
+	},
 	"Staff logins": { mr: "स्टाफ लॉगिन", hi: "स्टाफ लॉगिन" },
+	"Staff logins need the Full plan": {
+		mr: "कर्मचारी लॉगिनसाठी फुल प्लॅन लागतो",
+		hi: "स्टाफ़ लॉगिन के लिए फुल प्लान चाहिए",
+	},
 	Stars: { mr: "तारे", hi: "तारे" },
 	Start: { mr: "सुरुवात", hi: "शुरू" },
 	"Station Road": { mr: "स्टेशन रोड", hi: "स्टेशन रोड" },
@@ -1158,14 +1298,14 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Studio only": { mr: "फक्त स्टुडिओ", hi: "सिर्फ़ स्टूडियो" },
 	Style: { mr: "प्रकार", hi: "स्टाइल" },
 	Styles: { mr: "स्टाइल", hi: "स्टाइल" },
-	"Summarise pending lenders": {
-		mr: "मंजुरी बाकी असलेल्यांचा सारांश द्या",
-		hi: "मंज़ूरी बाकी वालों का सार दें",
-	},
 	Sun: { mr: "रवि", hi: "रवि" },
 	"Super admin": { mr: "सुपर अ‍ॅडमिन", hi: "सुपर एडमिन" },
 	"Super admin sign in": { mr: "सुपर अ‍ॅडमिन साइन इन", hi: "सुपर एडमिन साइन इन" },
 	Switch: { mr: "बदला", hi: "बदलें" },
+	"Switch a team off, do not remove it": {
+		mr: "टीम बंद करा, काढू नका",
+		hi: "टीम को बंद करें, हटाएँ नहीं",
+	},
 	Talwar: { mr: "तलवार", hi: "तलवार" },
 	"Talwar or katyar": { mr: "तलवार किंवा कट्यार", hi: "तलवार या कटार" },
 	"Tap the first day, then the last day.": {
@@ -1179,8 +1319,33 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Team: { mr: "टीम", hi: "टीम" },
 	"Team size": { mr: "टीममध्ये किती जण", hi: "टीम में कितने लोग" },
 	"Team {number}": { mr: "टीम {number}", hi: "टीम {number}" },
+	"Tell me the event, who it is for and your budget. I will find matching outfits.":
+		{
+			mr: "कार्यक्रम, कोणासाठी आणि बजेट सांगा. मी जुळणारे पोशाख शोधते.",
+			hi: "कार्यक्रम, किसके लिए और बजट बताइए। मैं मिलते-जुलते पोशाक ढूंढती हूँ।",
+		},
 	"Temple Road": { mr: "मंदिर रोड", hi: "मंदिर रोड" },
 	"Thank you": { mr: "धन्यवाद", hi: "धन्यवाद" },
+	"That date has passed": {
+		mr: "ती तारीख निघून गेली आहे",
+		hi: "वह तारीख निकल चुकी है",
+	},
+	"That is more than the deposit held": {
+		mr: "ती रक्कम जमा ठेवीपेक्षा जास्त आहे",
+		hi: "वह रकम जमा राशि से ज़्यादा है",
+	},
+	"That is the current date": {
+		mr: "हीच सध्याची तारीख आहे",
+		hi: "यही मौजूदा तारीख है",
+	},
+	"That many pieces are already booked or held": {
+		mr: "इतके नग आधीच बुक किंवा राखीव आहेत",
+		hi: "इतने पीस पहले से बुक या होल्ड पर हैं",
+	},
+	"The Basic plan allows 30 items": {
+		mr: "बेसिक प्लॅनमध्ये 30 वस्तू चालतात",
+		hi: "बेसिक प्लान में 30 वस्तुएँ चलती हैं",
+	},
 	"The Basic plan has one login. Move to Full to add staff.": {
 		mr: "बेसिक प्लॅनमध्ये एकच लॉगिन आहे. स्टाफ जोडण्यासाठी फुलवर जा.",
 		hi: "बेसिक प्लान में एक ही लॉगिन है. स्टाफ जोड़ने के लिए फुल पर जाएं.",
@@ -1194,9 +1359,34 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "कलाकार या वेळी व्यस्त आहे",
 		hi: "कलाकार इस समय व्यस्त है",
 	},
+	"The artist is not free then": {
+		mr: "तेव्हा कलाकार मोकळा नाही",
+		hi: "उस समय कलाकार खाली नहीं है",
+	},
+	"The booking is cancelled": { mr: "बुकिंग रद्द झाली", hi: "बुकिंग रद्द हो गई" },
+	"The business asked to cancel. Please confirm": {
+		mr: "व्यवसायाने रद्द करण्यास सांगितले. कृपया पक्के करा",
+		hi: "व्यवसाय ने रद्द करने को कहा। कृपया पुष्टि करें",
+	},
+	"The cancel was refused, the booking stands": {
+		mr: "रद्द करणे नाकारले, बुकिंग कायम आहे",
+		hi: "रद्द करना अस्वीकार किया गया, बुकिंग बनी हुई है",
+	},
+	"The customer asked for a new date": {
+		mr: "ग्राहकाने नवीन तारीख मागितली",
+		hi: "ग्राहक ने नई तारीख मांगी",
+	},
+	"The customer asked to cancel": {
+		mr: "ग्राहकाने रद्द करण्यास सांगितले",
+		hi: "ग्राहक ने रद्द करने को कहा",
+	},
 	"The customer asks for {date}.": {
 		mr: "ग्राहकाला {date} ही तारीख हवी आहे.",
 		hi: "ग्राहक को {date} की तारीख चाहिए।",
+	},
+	"The customer cancelled the enquiry": {
+		mr: "ग्राहकाने चौकशी रद्द केली",
+		hi: "ग्राहक ने पूछताछ रद्द कर दी",
 	},
 	"The customer says it was cancelled.": {
 		mr: "ग्राहक म्हणतो की रद्द झाले.",
@@ -1214,6 +1404,11 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "ग्राहक म्हणतात की बुकिंग झाले नाही. तुमच्याकडे झाले का?",
 		hi: "ग्राहक कहते हैं कि बुकिंग नहीं हुई। क्या आपसे हुई?",
 	},
+	"The date cannot be in the future": {
+		mr: "तारीख भविष्यातील असू शकत नाही",
+		hi: "तारीख भविष्य की नहीं हो सकती",
+	},
+	"The date has passed": { mr: "तारीख निघून गेली आहे", hi: "तारीख निकल चुकी है" },
 	"The dates must cover the event days.": {
 		mr: "तारखांमध्ये कार्यक्रमाचे दिवस असायला हवेत.",
 		hi: "तारीखों में कार्यक्रम के दिन होने चाहिए.",
@@ -1224,6 +1419,14 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"The file did not open. Try again.": {
 		mr: "फाइल उघडली नाही. पुन्हा प्रयत्न करा.",
 		hi: "फाइल नहीं खुली. फिर कोशिश करें.",
+	},
+	"The held piece was released": {
+		mr: "राखून ठेवलेला नग सोडला",
+		hi: "रोका हुआ पीस छोड़ दिया गया",
+	},
+	"The item has already gone out": {
+		mr: "वस्तू आधीच बाहेर गेली आहे",
+		hi: "वस्तु पहले ही जा चुकी है",
 	},
 	"The items and dates are free again.": {
 		mr: "वस्तू आणि तारखा पुन्हा मोकळ्या होतील.",
@@ -1254,11 +1457,19 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "{time} पर्यंत हा नग तुमच्यासाठी राखून ठेवला आहे.",
 		hi: "{time} तक यह पीस आपके लिए रोका गया है।",
 	},
+	"The plan cannot be changed again yet": {
+		mr: "प्लॅन अजून पुन्हा बदलता येत नाही",
+		hi: "प्लान अभी दोबारा नहीं बदला जा सकता",
+	},
 	"The register is read-only now. You can still finish the bookings you have. Ask the owner.":
 		{
 			mr: "रजिस्टर सध्या फक्त पाहता येते. आताची बुकिंग पूर्ण करता येतील. मालकांना विचारा.",
 			hi: "रजिस्टर अभी सिर्फ देखा जा सकता है. मौजूदा बुकिंग पूरी कर सकते हैं. मालिक से पूछें.",
 		},
+	"The return date is before the pickup date": {
+		mr: "परत करण्याची तारीख नेण्याच्या तारखेच्या आधी आहे",
+		hi: "वापसी की तारीख ले जाने की तारीख से पहले है",
+	},
 	"The shop accepted. Message or call to fix the price.": {
 		mr: "दुकानाने स्वीकारले. किंमत ठरवण्यासाठी मेसेज किंवा कॉल करा.",
 		hi: "दुकान ने स्वीकार किया। कीमत तय करने के लिए मैसेज या कॉल करें।",
@@ -1278,6 +1489,18 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"The two answers differ. An admin is checking.": {
 		mr: "दोन उत्तरे वेगळी आहेत. अ‍ॅडमिन तपासत आहेत.",
 		hi: "दोनों जवाब अलग हैं। एडमिन जाँच रहे हैं।",
+	},
+	"There is no date change to answer": {
+		mr: "उत्तर देण्यासाठी तारीख बदलाची विनंती नाही",
+		hi: "जवाब देने के लिए तारीख बदलने का अनुरोध नहीं है",
+	},
+	"There is nothing to confirm": {
+		mr: "पक्के करण्यासारखे काही नाही",
+		hi: "पुष्टि करने के लिए कुछ नहीं है",
+	},
+	"There is nothing to undo": {
+		mr: "मागे घेण्यासारखे काही नाही",
+		hi: "पलटने के लिए कुछ नहीं है",
 	},
 	"They cannot open your register any more. Your data stays. This cannot be undone.":
 		{
@@ -1300,9 +1523,17 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "हे बुकिंग आधीच संपले आहे.",
 		hi: "यह बुकिंग पहले ही खत्म हो चुकी है.",
 	},
+	"This booking was cancelled": {
+		mr: "ही बुकिंग रद्द झाली",
+		hi: "यह बुकिंग रद्द हो गई",
+	},
 	"This booking was not found.": {
 		mr: "ही बुकिंग सापडली नाही.",
 		hi: "यह बुकिंग नहीं मिली।",
+	},
+	"This business cannot list that": {
+		mr: "हा व्यवसाय ते जोडू शकत नाही",
+		hi: "यह व्यवसाय उसे नहीं जोड़ सकता",
 	},
 	"This did not save.": { mr: "हे सेव्ह झाले नाही.", hi: "यह सेव नहीं हुआ।" },
 	"This did not save. Try again.": {
@@ -1312,6 +1543,14 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"This did not work. Try again.": {
 		mr: "हे झाले नाही. पुन्हा प्रयत्न करा.",
 		hi: "यह नहीं हुआ. फिर कोशिश करें.",
+	},
+	"This enquiry can no longer be accepted": {
+		mr: "ही चौकशी आता स्वीकारता येत नाही",
+		hi: "यह पूछताछ अब स्वीकार नहीं की जा सकती",
+	},
+	"This enquiry can no longer be declined": {
+		mr: "ही चौकशी आता नाकारता येत नाही",
+		hi: "यह पूछताछ अब अस्वीकार नहीं की जा सकती",
 	},
 	"This file did not open. Use an .xlsx or .csv file.": {
 		mr: "ही फाइल उघडली नाही. .xlsx किंवा .csv फाइल वापरा.",
@@ -1325,6 +1564,18 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "ही फक्त नोंद आहे. अ‍ॅपमधून पैसे जात नाहीत.",
 		hi: "यह सिर्फ नोट है. ऐप से पैसे नहीं जाते.",
 	},
+	"This is only for artists": {
+		mr: "हे फक्त कलाकारांसाठी आहे",
+		hi: "यह सिर्फ़ कलाकारों के लिए है",
+	},
+	"This item does not have that size": {
+		mr: "या वस्तूमध्ये ती साइज नाही",
+		hi: "इस वस्तु में वह साइज़ नहीं है",
+	},
+	"This item has bookings or enquiries, so it can only be hidden": {
+		mr: "या वस्तूची बुकिंग किंवा चौकशी आहे, म्हणून ती फक्त लपवता येते",
+		hi: "इस वस्तु की बुकिंग या पूछताछ है, इसलिए इसे सिर्फ़ छिपाया जा सकता है",
+	},
 	"This item is not available": {
 		mr: "ही वस्तू उपलब्ध नाही",
 		hi: "यह वस्तु उपलब्ध नहीं है",
@@ -1337,9 +1588,21 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "ही वस्तू सापडली नाही.",
 		hi: "यह चीज़ नहीं मिली।",
 	},
+	"This lead cannot be marked booked": {
+		mr: "ही चौकशी बुक म्हणून नोंदवता येत नाही",
+		hi: "यह पूछताछ बुक के रूप में दर्ज नहीं हो सकती",
+	},
+	"This lead cannot be marked not booked": {
+		mr: "ही चौकशी बुक नाही म्हणून नोंदवता येत नाही",
+		hi: "यह पूछताछ बुक नहीं के रूप में दर्ज नहीं हो सकती",
+	},
 	"This package is not in your items.": {
 		mr: "हे पॅकेज तुमच्या यादीत नाही.",
 		hi: "यह पैकेज आपकी सूची में नहीं है.",
+	},
+	"This person already has a login": {
+		mr: "या व्यक्तीकडे आधीच लॉगिन आहे",
+		hi: "इस व्यक्ति के पास पहले से लॉगिन है",
 	},
 	"This person is not on your staff list.": {
 		mr: "ही व्यक्ती तुमच्या स्टाफ यादीत नाही.",
@@ -1356,6 +1619,14 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"This photo is over 5 MB. Choose a smaller one.": {
 		mr: "हा फोटो ५ MB पेक्षा मोठा आहे. लहान फोटो निवडा.",
 		hi: "यह फोटो 5 MB से बड़ा है. छोटा फोटो चुनें.",
+	},
+	"This piece is free now, you can book it": {
+		mr: "हा नग आता मोकळा आहे, तुम्ही बुक करू शकता",
+		hi: "यह पीस अब खाली है, आप बुक कर सकते हैं",
+	},
+	"This size has bookings or enquiries": {
+		mr: "या साइजची बुकिंग किंवा चौकशी आहे",
+		hi: "इस साइज़ की बुकिंग या पूछताछ है",
 	},
 	"This size is not in the list.": {
 		mr: "ही साइझ यादीत नाही.",
@@ -1378,7 +1649,16 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Time and place": { mr: "वेळ आणि ठिकाण", hi: "समय और जगह" },
 	"Time for the artist": { mr: "कलाकारासाठी वेळ", hi: "कलाकार के लिए समय" },
 	"To collect": { mr: "येणे बाकी", hi: "लेना बाकी" },
+	"To get notifications on iPhone, first add House of Sohala to your Home Screen: tap Share, then Add to Home Screen. Open it from the Home Screen and turn notifications on here.":
+		{
+			mr: 'iPhone वर सूचना मिळवण्यासाठी आधी हाऊस ऑफ सोहाला होम स्क्रीनवर जोडा: शेअर दाबा, मग "होम स्क्रीनवर जोडा" निवडा. होम स्क्रीनवरून ते उघडा आणि इथे सूचना चालू करा.',
+			hi: 'iPhone पर सूचनाएँ पाने के लिए पहले हाउस ऑफ़ सोहाला को होम स्क्रीन पर जोड़ें: शेयर दबाएँ, फिर "होम स्क्रीन पर जोड़ें" चुनें। उसे होम स्क्रीन से खोलें और यहाँ सूचनाएँ चालू करें।',
+		},
 	Today: { mr: "आज", hi: "आज" },
+	"Too many money notes on this booking": {
+		mr: "या बुकिंगवर पैशांच्या खूप नोंदी आहेत",
+		hi: "इस बुकिंग पर पैसों की बहुत नोटें हैं",
+	},
 	"Too many requests, wait a minute": {
 		mr: "बहुत जास्त विनंत्या, एक मिनिट थांबा",
 		hi: "बहुत ज़्यादा अनुरोध, एक मिनट रुकें",
@@ -1396,8 +1676,11 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	Travels: { mr: "कुठवर येतात", hi: "कहाँ तक आते हैं" },
 	"Trial session": { mr: "ट्रायल", hi: "ट्रायल" },
 	"Try again": { mr: "पुन्हा प्रयत्न करा", hi: "फिर कोशिश करें" },
+	"Try again tomorrow": { mr: "उद्या पुन्हा प्रयत्न करा", hi: "कल फिर कोशिश करें" },
 	"Try asking": { mr: "असे विचारून पाहा", hi: "ऐसे पूछकर देखें" },
 	Tue: { mr: "मंगळ", hi: "मंगल" },
+	"Turn off notifications": { mr: "सूचना बंद करा", hi: "सूचनाएँ बंद करें" },
+	"Turn on notifications": { mr: "सूचना चालू करा", hi: "सूचनाएँ चालू करें" },
 	"Tuxedo or suit": { mr: "टक्सिडो किंवा सूट", hi: "टक्सीडो या सूट" },
 	"Two items have this name. Use the item code.": {
 		mr: "या नावाच्या दोन वस्तू आहेत. वस्तूचा कोड वापरा.",
@@ -1405,6 +1688,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	},
 	Type: { mr: "प्रकार", hi: "प्रकार" },
 	Unavailable: { mr: "उपलब्ध नाही", hi: "उपलब्ध नहीं" },
+	"Under {price}": { mr: "{price} खाली", hi: "{price} से कम" },
 	Undo: { mr: "परत घ्या", hi: "वापस लें" },
 	"Until {date}": { mr: "{date} पर्यंत", hi: "{date} तक" },
 	"Up to {count}": { mr: "{count} पर्यंत", hi: "{count} तक" },
@@ -1456,19 +1740,11 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "ग्राहकांना काय दिसते, भाषा आणि साइन आउट",
 		hi: "ग्राहकों को क्या दिखता है, भाषा और साइन आउट",
 	},
-	"What do I need for a sangeet?": {
-		mr: "संगीतासाठी मला काय लागेल?",
-		hi: "संगीत के लिए मुझे क्या चाहिए?",
-	},
 	"What do you list?": { mr: "तुम्ही काय देता?", hi: "आप क्या देते हैं?" },
 	"What do you want to add?": { mr: "काय जोडायचे आहे?", hi: "क्या जोड़ना है?" },
 	"What do you want to import?": { mr: "काय आणायचे आहे?", hi: "क्या लाना है?" },
 	"What is included": { mr: "काय मिळेल", hi: "क्या मिलेगा" },
 	"What is it for?": { mr: "कशासाठी?", hi: "किस लिए?" },
-	"What needs my attention?": {
-		mr: "मी काय करायला हवे?",
-		hi: "मुझे क्या करना चाहिए?",
-	},
 	"What the app brought in {month}": {
 		mr: "{month} मध्ये अ‍ॅपने काय दिले",
 		hi: "{month} में ऐप ने क्या दिया",
@@ -1490,10 +1766,6 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"Write Clothes or Jewellery.": {
 		mr: "कपडे किंवा दागिने असे लिहा.",
 		hi: "कपड़े या गहने लिखें.",
-	},
-	"Write a description for my first listing": {
-		mr: "माझ्या पहिल्या लिस्टिंगचे वर्णन लिहा",
-		hi: "मेरी पहली लिस्टिंग का विवरण लिखें",
 	},
 	"Write a review": { mr: "अभिप्राय लिहा", hi: "राय लिखें" },
 	"Write feedback": { mr: "अभिप्राय लिहा", hi: "राय लिखें" },
@@ -1527,9 +1799,21 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "तुम्ही {date} मागितली आहे. दुकानदाराने नकार दिल्यास तुमची तारीख तीच राहील.",
 		hi: "आपने {date} माँगी है। दुकानदार मना करे तो आपकी तारीख वही रहेगी।",
 	},
+	"You can answer after the event date": {
+		mr: "कार्यक्रमाच्या तारखेनंतर तुम्ही उत्तर देऊ शकता",
+		hi: "कार्यक्रम की तारीख के बाद आप जवाब दे सकते हैं",
+	},
 	"You can browse without signing in.": {
 		mr: "साइन इन न करताही तुम्ही पाहू शकता.",
 		hi: "आप साइन इन किए बिना भी देख सकते हैं।",
+	},
+	"You cannot answer for this one": {
+		mr: "यासाठी तुम्ही उत्तर देऊ शकत नाही",
+		hi: "इसके लिए आप जवाब नहीं दे सकते",
+	},
+	"You cannot review your own business": {
+		mr: "तुम्ही स्वतःच्या व्यवसायाला अभिप्राय देऊ शकत नाही",
+		hi: "आप अपने ही व्यवसाय की समीक्षा नहीं कर सकते",
 	},
 	"You declined this enquiry.": {
 		mr: "तुम्ही ही चौकशी नाकारली.",
@@ -1538,6 +1822,18 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 	"You did not reply in 24 hours.": {
 		mr: "तुम्ही 24 तासांत उत्तर दिले नाही.",
 		hi: "आपने 24 घंटे में जवाब नहीं दिया।",
+	},
+	"You have already answered": {
+		mr: "तुम्ही आधीच उत्तर दिले आहे",
+		hi: "आप पहले ही जवाब दे चुके हैं",
+	},
+	"You have saved too many": {
+		mr: "तुम्ही खूप जास्त जतन केले आहे",
+		hi: "आपने बहुत ज़्यादा सहेज लिए हैं",
+	},
+	"You have too many alerts waiting": {
+		mr: "तुमचे खूप अलर्ट थांबले आहेत",
+		hi: "आपके बहुत सारे अलर्ट इंतज़ार में हैं",
 	},
 	"You have too many items on hold": {
 		mr: "तुमच्या खूप वस्तू होल्डवर आहेत",
@@ -1559,17 +1855,50 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "तुमचे बिल भरलेले नाही",
 		hi: "आपका बिल नहीं भरा गया",
 	},
+	"Your booking is confirmed": {
+		mr: "तुमची बुकिंग पक्की झाली",
+		hi: "आपकी बुकिंग पक्की हो गई",
+	},
+	"Your business is approved": {
+		mr: "तुमचा व्यवसाय मंजूर झाला",
+		hi: "आपका व्यवसाय मंज़ूर हो गया",
+	},
+	"Your business was not approved": {
+		mr: "तुमचा व्यवसाय मंजूर झाला नाही",
+		hi: "आपका व्यवसाय मंज़ूर नहीं हुआ",
+	},
 	"Your businesses": { mr: "तुमचे व्यवसाय", hi: "आपके व्यवसाय" },
 	"Your date is {date}. The lender replies in 24 hours.": {
 		mr: "तुमची तारीख {date} आहे. दुकानदार 24 तासांत उत्तर देतो.",
 		hi: "आपकी तारीख {date} है। दुकानदार 24 घंटे में जवाब देता है।",
 	},
+	"Your enquiry was accepted": {
+		mr: "तुमची चौकशी स्वीकारली",
+		hi: "आपकी पूछताछ स्वीकार की गई",
+	},
+	"Your enquiry was declined": {
+		mr: "तुमची चौकशी नाकारली",
+		hi: "आपकी पूछताछ अस्वीकार की गई",
+	},
 	"Your feedback": { mr: "तुमचा अभिप्राय", hi: "आपकी राय" },
+	"Your feedback here was removed": {
+		mr: "येथील तुमचा अभिप्राय काढला गेला",
+		hi: "यहाँ आपकी प्रतिक्रिया हटा दी गई",
+	},
 	"Your list": { mr: "तुमची यादी", hi: "आपकी सूची" },
 	"Your list is empty.": { mr: "तुमची यादी रिकामी आहे.", hi: "आपकी सूची खाली है." },
+	"Your new date was accepted": {
+		mr: "तुमची नवीन तारीख स्वीकारली",
+		hi: "आपकी नई तारीख स्वीकार की गई",
+	},
+	"Your new date was declined": {
+		mr: "तुमची नवीन तारीख नाकारली",
+		hi: "आपकी नई तारीख अस्वीकार की गई",
+	},
 	"Your phone number": { mr: "तुमचा फोन नंबर", hi: "आपका फ़ोन नंबर" },
 	"Your plan": { mr: "तुमचा प्लॅन", hi: "आपका प्लान" },
 	"Your plan and bill": { mr: "तुमचा प्लॅन आणि बिल", hi: "आपका प्लान और बिल" },
+	"Your plan fee is due": { mr: "तुमचे प्लॅन शुल्क देय आहे", hi: "आपका प्लान शुल्क देय है" },
 	"Your plan has no room for more items.": {
 		mr: "तुमच्या प्लॅनमध्ये आणखी वस्तूंसाठी जागा नाही.",
 		hi: "आपके प्लान में और चीज़ों की जगह नहीं है.",
@@ -1646,6 +1975,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		hi: "{lender} और {customer}",
 	},
 	"{month} plan": { mr: "{month} प्लॅन", hi: "{month} प्लान" },
+	"{name}": { mr: "{name}", hi: "{name}" },
 	"{name} approved": { mr: "{name} मंजूर", hi: "{name} मंज़ूर" },
 	"{name} can sign in now": {
 		mr: "{name} आता साइन इन करू शकतात",
@@ -1678,6 +2008,7 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "{price} प्रति कार्यक्रम",
 		hi: "{price} प्रति कार्यक्रम",
 	},
+	"{ref}": { mr: "{ref}", hi: "{ref}" },
 	"{shop} is told, and {name} is free for others again.": {
 		mr: "{shop} ला कळवले जाईल आणि {name} इतरांसाठी पुन्हा मोकळे होईल.",
 		hi: "{shop} को बताया जाएगा और {name} दूसरों के लिए फिर खाली होगा।",
@@ -1686,4 +2017,5 @@ export const phrases: Record<string, { mr: string; hi: string }> = {
 		mr: "{views} वेळा पाहिले, {taps} टॅप",
 		hi: "{views} बार देखा, {taps} टैप",
 	},
+	"₹{amount}": { mr: "₹{amount}", hi: "₹{amount}" },
 };

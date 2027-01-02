@@ -10,7 +10,6 @@ type Tab = {
 	icon: string;
 	path: string;
 	pages?: string[];
-	needsStore?: boolean;
 };
 
 const tabs: Record<Role, Tab[]> = {
@@ -24,7 +23,7 @@ const tabs: Record<Role, Tab[]> = {
 			pages: ["/bookings", "/sign-in", "/list-your-shop"],
 		},
 		{ name: "Cart", icon: "cart", path: "/cart" },
-		{ name: "Ask Reet", icon: "ask", path: "/reet", needsStore: true },
+		{ name: "Ask Reet", icon: "ask", path: "/reet" },
 	],
 	lender: [
 		{ name: "Today", icon: "home", path: "/lender" },
@@ -51,7 +50,6 @@ const tabs: Record<Role, Tab[]> = {
 				"/lender/people",
 				"/lender/excel",
 				"/lender/profile",
-				"/lender/reet",
 			],
 		},
 	],
@@ -59,7 +57,6 @@ const tabs: Record<Role, Tab[]> = {
 		{ name: "Overview", icon: "chart", path: "/admin" },
 		{ name: "Review", icon: "shield", path: "/admin/review" },
 		{ name: "Fees", icon: "tag", path: "/admin/fees" },
-		{ name: "Ask Reet", icon: "ask", path: "/admin/reet", needsStore: true },
 	],
 };
 
@@ -69,7 +66,7 @@ export function areaFor(path: string): Role {
 }
 
 export function tabsFor(area: Role) {
-	return tabs[area].filter((tab) => !tab.needsStore);
+	return tabs[area];
 }
 
 export function tabIndexFor(list: Tab[], path: string) {

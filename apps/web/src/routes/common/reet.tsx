@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router";
-import { areaFor } from "~/components/common/navigation";
-import { PageTitle } from "~/components/common/page-title";
-import { RoleGate } from "~/components/common/role-gate";
-import { LineRow } from "~/components/customer/line-row";
-import { ActionStatus } from "~/components/ui/action-status";
+import { Link } from "react-router";
+import { OutfitGrid } from "~/components/customer/outfit-card";
 import {
 	Actions,
 	Button,
@@ -12,71 +8,52 @@ import {
 	IconButton,
 } from "~/components/ui/button";
 import { Icon } from "~/components/ui/icon";
-import { type Lang, localePath, plainPath, rupees } from "~/lib/i18n";
-import { hiddenMeta, notReady } from "~/lib/page";
+import type { Listing } from "~/lib/catalog";
+import { getLang, type Lang, localePath, rupees, t } from "~/lib/i18n";
+import { hiddenMeta } from "~/lib/page";
 import { usePreferences } from "~/lib/preferences";
-import { lineCost } from "~/store/rules";
-import { useStore } from "~/store/store";
-import type { ReetReply, Role } from "~/store/types";
+import { useSay } from "~/store/store";
 import type { Route } from "./+types/reet";
 
-export const loader = () => notReady();
+export function loader({ params }: Route.LoaderArgs) {
+	return { lang: getLang(params.lang) ?? "en" };
+}
 export const meta = () => hiddenMeta("Ask Reet");
 
 const questions = {
 	her: [
 		"Bridal look for a wedding",
 		"Haldi outfit with jewellery under ₹3,000",
-		"What do I need for a sangeet?",
-		"How does the deposit work?",
+		"Sangeet outfit under ₹3,500",
 	],
 	him: [
 		"Groom look for a wedding under ₹5,000",
 		"Sangeet outfit under ₹3,500",
-		"How does the deposit work?",
-	],
-	lender: [
-		"Write a description for my first listing",
-		"What needs my attention?",
-		"How do I get more WhatsApp taps?",
-	],
-	admin: [
-		"Summarise pending lenders",
-		"How close are we to the launch gate?",
-		"Draft a message to Zari asking for photos",
+		"Haldi kurta under ₹2,000",
 	],
 };
 
-const hello = {
-	customer: {
-		text: "I’ll help you put a full look together. Tell me the event, date and budget.",
-		hint: "Event, look or budget",
-	},
-	lender: {
-		text: "I’ll help with listing descriptions, stock and tips to get more taps. I do not see customer names or numbers.",
-		hint: "Ask about your listings",
-	},
-	admin: {
-		text: "I’ll summarise lenders, check the launch gate and draft messages. You approve, reject and send.",
-		hint: "Ask about lenders or launch",
-	},
-};
+type Filters = {
+	category: string | null;
+	person: string | null;
+	occasion: string | null;
+	type: string | null;
+	colour: string | null;
+	maxPrice: number | null;
+} | null;
+
+type Answer = { filters: Filters; outfits: Listing[] };
 
 type Message = {
 	id: number;
 	question: string;
-	reply?: ReetReply;
-	failed?: boolean;
+	answer?: Answer;
+	problem?: "limit" | "failed";
 };
 
-export default function Page({ loaderData }: Route.ComponentProps) {
-	const area = areaFor(plainPath(useLocation().pathname));
-	const reet = <Reet lang={loaderData.lang} area={area} />;
-	return area === "customer" ? reet : <RoleGate allow={area}>{reet}</RoleGate>;
-}
-
-function Reet({ lang, area }: { lang: Lang; area: Role }) {
-	const { say, send } = useStore();
+export default function Reet({ loaderData }: Route.ComponentProps) {
+	const { lang } = loaderData;
+	const say = useSay();
 	const { person } = usePreferences();
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [question, setQuestion] = useState("");
@@ -88,54 +65,53 @@ function Reet({ lang, area }: { lang: Lang; area: Role }) {
 		}
 	}, [messages]);
 
+	function update(id: number, change: Partial<Message>) {
+		setMessages((list) =>
+			list.map((item) => (item.id === id ? { ...item, ...change } : item)),
+		);
+	}
+
 	async function ask(text: string, id = Date.now()) {
-		if (!text.trim()) return;
+		const asked = text.trim();
+		if (!asked) return;
 		setQuestion("");
 		setMessages((list) => [
 			...list.filter((item) => item.id !== id),
-			{ id, question: text },
+			{ id, question: asked },
 		]);
-		const result = await send({
-			type: "ask",
-			question: text,
-			person,
-			lang,
-			area,
-		});
-		setMessages((list) =>
-			list.map((item) =>
-				item.id === id
-					? { ...item, reply: result?.reply, failed: !result }
-					: item,
-			),
-		);
+		try {
+			const response = await fetch("/ask", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ question: asked }),
+			});
+			if (response.status === 429) return update(id, { problem: "limit" });
+			if (!response.ok) return update(id, { problem: "failed" });
+			update(id, { answer: await response.json<Answer>() });
+		} catch {
+			update(id, { problem: "failed" });
+		}
 	}
 
 	return (
 		<div className="mx-auto flex min-h-[calc(100svh-10.5rem)] max-w-2xl flex-col gap-4 px-4 pt-6 lg:-mb-6 lg:min-h-[calc(100svh-4rem)]">
-			{area === "lender" ? (
-				<div className="-mx-4 -mt-6">
-					<PageTitle
-						lang={lang}
-						title={say("Ask Reet")}
-						backTo="/lender/business"
-					/>
-				</div>
-			) : (
-				<h1 className="sr-only">{say("Ask Reet")}</h1>
-			)}
+			<h1 className="sr-only">{say("Ask Reet")}</h1>
 			{messages.length === 0 && (
 				<>
 					<div className="flex items-center gap-4">
 						<ReetFace />
 						<div>
 							<b>{say("Hii, I’m Reet")}</b>
-							<p className="mt-2 text-muted text-sm">{say(hello[area].text)}</p>
+							<p className="mt-2 text-muted text-sm">
+								{say(
+									"Tell me the event, who it is for and your budget. I will find matching outfits.",
+								)}
+							</p>
 						</div>
 					</div>
 					<p className="mt-4 text-muted text-sm">{say("Try asking")}</p>
 					<div className="flex flex-wrap gap-2">
-						{questions[area === "customer" ? person : area].map((text) => (
+						{questions[person].map((text) => (
 							<button
 								key={text}
 								type="button"
@@ -154,11 +130,22 @@ function Reet({ lang, area }: { lang: Lang; area: Role }) {
 						<p className="ms-12 self-end rounded-2xl rounded-ee-sm bg-selected px-4 py-2">
 							{message.question}
 						</p>
-						{message.reply && <Answer reply={message.reply} lang={lang} />}
-						{message.failed && (
+						{message.answer && <Found answer={message.answer} lang={lang} />}
+						{message.problem && (
 							<>
-								<p className="rounded-xl bg-bad p-4 text-bad-text">
-									{say("Reet did not reply. Your message is kept. Try again.")}
+								<p
+									role="alert"
+									className={
+										message.problem === "limit"
+											? "rounded-xl bg-soft p-4"
+											: "rounded-xl bg-bad p-4 text-bad-text"
+									}
+								>
+									{say(
+										message.problem === "limit"
+											? "Reet has reached its limit for now. Your message is kept. Try again a little later."
+											: "Reet did not reply. Your message is kept. Try again.",
+									)}
 								</p>
 								<Actions>
 									<Button onClick={() => ask(message.question, message.id)}>
@@ -167,9 +154,9 @@ function Reet({ lang, area }: { lang: Lang; area: Role }) {
 								</Actions>
 							</>
 						)}
-						{!message.reply && !message.failed && (
+						{!message.answer && !message.problem && (
 							<p className="flex items-center gap-2 text-muted">
-								<ReetFace /> {say("Reet is writing")}
+								<ReetFace /> {say("Reet is searching")}
 							</p>
 						)}
 					</div>
@@ -199,9 +186,10 @@ function Reet({ lang, area }: { lang: Lang; area: Role }) {
 					<input
 						type="text"
 						aria-label={say("Message Reet")}
-						placeholder={say(hello[area].hint)}
+						placeholder={say("Event, look or budget")}
 						autoComplete="off"
 						enterKeyHint="send"
+						maxLength={300}
 						value={question}
 						onChange={(event) => setQuestion(event.target.value)}
 						className="field min-w-0"
@@ -223,123 +211,61 @@ function ReetFace() {
 	);
 }
 
-function Answer({ reply, lang }: { reply: ReetReply; lang: Lang }) {
-	const { state, say, change } = useStore();
-	const [copied, setCopied] = useState(false);
-	const [problem, setProblem] = useState("");
-	const { lines = [], rows, draft, link } = reply;
-	const total = lines.reduce(
-		(sum, line) => sum + lineCost(line, state.days),
-		0,
-	);
-	const missing = lines.filter(
-		(line) => !state.cart.some(({ name }) => name === line.name),
-	);
+function Found({ answer, lang }: { answer: Answer; lang: Lang }) {
+	const say = useSay();
+	const text = t(lang);
+	const { filters, outfits } = answer;
+	const chips = [
+		filters?.person === "her" ? text.her : null,
+		filters?.person === "him" ? text.him : null,
+		filters?.category === "clothes" ? text.clothes : null,
+		filters?.category === "jewellery" ? text.jewellery : null,
+		filters?.occasion
+			? text.occasions[filters.occasion as "haldi"]?.name
+			: null,
+		filters?.type,
+		filters?.colour,
+		filters?.maxPrice
+			? say("Under {price}", { price: rupees(filters.maxPrice) })
+			: null,
+	].filter(Boolean);
 
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-start gap-2">
 				<ReetFace />
 				<p className="rounded-2xl rounded-es-sm bg-soft px-4 py-2">
-					{say(reply.text)}
+					{say(
+						outfits.length > 0
+							? "Here is what I found"
+							: "Nothing matches. Try another event, budget or colour.",
+					)}
 				</p>
 			</div>
-			{lines.length > 0 && (
-				<>
-					<ul className="border-line border-t">
-						{lines.map((line) => (
-							<li
-								key={line.name}
-								className="flex items-center gap-4 border-line border-b py-4"
-							>
-								<LineRow line={line} />
-							</li>
-						))}
-					</ul>
-					<p>
-						<span className="text-muted text-sm">{say("Look total")}</span>{" "}
-						<b>{rupees(total)}</b>
-					</p>
-					<p className="text-muted text-sm">
-						{say("Price and stock read from the listings just now.")}
-					</p>
-				</>
-			)}
-			{rows && (
-				<ul className="border-line border-t">
-					{rows.map((row) => (
+			{chips.length > 0 && (
+				<ul className="flex flex-wrap gap-2">
+					{chips.map((chip) => (
 						<li
-							key={row.title}
-							className="flex items-center gap-4 border-line border-b py-4 text-sm"
+							key={chip}
+							className="min-h-8 rounded-full px-3 py-1 text-sm ring-1 ring-line"
 						>
-							<Icon name={row.icon} />
-							<div>
-								<b>{say(row.title)}</b>
-								<p className="text-muted">{say(row.text)}</p>
-							</div>
+							{chip}
 						</li>
 					))}
 				</ul>
 			)}
-			{draft && (
-				<div className="rounded-xl p-4 ring-1 ring-line">
-					<p className="text-muted text-sm">{say("Draft")}</p>
-					<p className="mt-2">{draft}</p>
-				</div>
-			)}
-			<Actions>
-				{draft && (
-					<Button
-						status={copied ? "saved" : undefined}
-						busyText={say("Copying…")}
-						doneText={say("Copied")}
-						onClick={async () => {
-							try {
-								await navigator.clipboard.writeText(draft);
-								setProblem("");
-								setCopied(true);
-								setTimeout(() => setCopied(false), 2000);
-							} catch {
-								setProblem(
-									say("Copy did not work. Select the text and copy it."),
-								);
-							}
-						}}
-					>
-						{say("Copy")}
-					</Button>
-				)}
-				{reply.resting && (
+			{outfits.length > 0 ? (
+				<OutfitGrid outfits={outfits} lang={lang} />
+			) : (
+				<Actions>
 					<Link
 						to={localePath(lang, "/search")}
 						className={buttonVariants({ variant: "main" })}
 					>
 						{say("Search")}
 					</Link>
-				)}
-				{link && (
-					<Link
-						to={localePath(lang, link.to)}
-						className={buttonVariants({ variant: "plain" })}
-					>
-						{say(link.text)}
-					</Link>
-				)}
-				{lines.length > 0 && (
-					<Button
-						variant="main"
-						disabled={missing.length === 0}
-						onClick={() =>
-							change((saved) => {
-								saved.cart.push(...missing);
-							})
-						}
-					>
-						{say(missing.length > 0 ? "Add all to cart" : "In cart")}
-					</Button>
-				)}
-			</Actions>
-			<ActionStatus error={problem} />
+				</Actions>
+			)}
 		</div>
 	);
 }

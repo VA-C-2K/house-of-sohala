@@ -281,7 +281,7 @@ function LiveWrite({ kind, target, name, onPosted, onClose }: LiveWriteProps) {
 			const data = await response
 				.json<{ message?: string }>()
 				.catch(() => ({ message: undefined }));
-			setError(data.message ?? say("This did not save. Try again."));
+			setError(say(data.message ?? "This did not save. Try again."));
 			return;
 		}
 		return () => {
